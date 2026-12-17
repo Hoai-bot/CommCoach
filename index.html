@@ -1,0 +1,2356 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CommCoach v4 Pilot — Giả lập Xử lý Tình huống VI–EN</title>
+<style>
+:root{
+  --bg:#f1f5f9;--surface:#ffffff;--surface2:#f8fafc;--border:#e2e8f0;
+  --text:#0f172a;--muted:#64748b;--teal:#0d9488;--teal-soft:#ccfbf1;
+  --indigo:#4f46e5;--indigo-soft:#e0e7ff;--emerald:#10b981;--emerald-soft:#d1fae5;
+  --amber:#f59e0b;--amber-soft:#fef3c7;--rose:#ef4444;--rose-soft:#fee2e2;
+  --shadow:0 4px 20px rgba(15,23,42,.06);--shadow-lg:0 12px 32px rgba(15,23,42,.12);
+  --r:16px;--r-sm:10px;
+  --font:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans',Arial,sans-serif;
+}
+[data-theme="dark"]{
+  --bg:#0b1120;--surface:#162033;--surface2:#0f172a;--border:#2b3a55;
+  --text:#f1f5f9;--muted:#94a3b8;--teal-soft:rgba(13,148,136,.22);
+  --indigo-soft:rgba(79,70,229,.25);--emerald-soft:rgba(16,185,129,.2);
+  --amber-soft:rgba(245,158,11,.2);--rose-soft:rgba(239,68,68,.2);
+  --shadow:0 4px 20px rgba(0,0,0,.35);--shadow-lg:0 12px 32px rgba(0,0,0,.55);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--text);line-height:1.48;min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer;border:none;background:none}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--indigo);outline-offset:2px}
+.hidden{display:none!important}
+.view{display:none;animation:fadeUp .22s ease}
+.view.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* Header */
+.header{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--surface) 90%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+.header-inner{max-width:1240px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px;letter-spacing:-.02em;flex-shrink:0}
+.brand-badge{background:linear-gradient(135deg,var(--teal),var(--indigo));color:#fff;font-size:10px;padding:2px 7px;border-radius:99px;font-weight:700;text-transform:uppercase}
+.nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1;justify-content:center;padding:2px 0}
+.nav::-webkit-scrollbar{display:none}
+.nav-btn{padding:7px 11px;border-radius:99px;font-size:12.5px;font-weight:600;color:var(--muted);white-space:nowrap;transition:.16s;display:flex;align-items:center;gap:5px}
+.nav-btn:hover{background:var(--surface2);color:var(--text)}
+.nav-btn.active{background:linear-gradient(135deg,var(--teal),var(--indigo));color:#fff;box-shadow:0 4px 12px rgba(79,70,229,.24)}
+.h-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.icon-btn{height:34px;min-width:34px;padding:0 10px;border-radius:10px;border:1px solid var(--border);background:var(--surface);font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:4px;transition:.15s}
+.icon-btn:hover{border-color:var(--indigo);color:var(--indigo)}
+
+/* Layout */
+.container{max-width:1240px;margin:0 auto;padding:18px 16px 56px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);padding:16px}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.between{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:99px;font-size:11px;font-weight:700;white-space:nowrap}
+.pill-teal{background:var(--teal-soft);color:var(--teal)}
+.pill-indigo{background:var(--indigo-soft);color:var(--indigo)}
+.pill-emerald{background:var(--emerald-soft);color:#047857}
+[data-theme="dark"] .pill-emerald{color:var(--emerald)}
+.pill-amber{background:var(--amber-soft);color:#b45309}
+[data-theme="dark"] .pill-amber{color:var(--amber)}
+.pill-rose{background:var(--rose-soft);color:var(--rose)}
+.pill-muted{background:var(--surface2);color:var(--muted);border:1px solid var(--border)}
+.btn{padding:9px 14px;border-radius:11px;font-size:13px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:.15s}
+.btn-primary{background:linear-gradient(135deg,var(--teal),var(--indigo));color:#fff;box-shadow:0 4px 14px rgba(13,148,136,.22)}
+.btn-primary:hover{transform:translateY(-1px);filter:brightness(1.05)}
+.btn-soft{background:var(--surface2);border:1px solid var(--border);color:var(--text)}
+.btn-soft:hover{border-color:var(--indigo);color:var(--indigo)}
+.btn-danger{background:var(--rose-soft);color:var(--rose);border:1px solid transparent}
+.btn-danger:hover{border-color:var(--rose)}
+.btn-sm{padding:6px 11px;font-size:12px;border-radius:9px}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none;filter:none}
+.sub-en{font-size:11.5px;color:var(--muted);font-weight:500;display:block;margin-top:2px}
+.notice{padding:10px 13px;border-radius:12px;font-size:12.5px;background:var(--indigo-soft);color:var(--text);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.notice-amber{background:var(--amber-soft);color:#92400e}
+[data-theme="dark"] .notice-amber{color:var(--amber)}
+.empty-state{text-align:center;padding:34px 18px;color:var(--muted)}
+.empty-state h3{color:var(--text);font-size:16px;margin:8px 0 4px}
+
+/* KPI Strip */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin-bottom:14px}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px 15px;box-shadow:var(--shadow);display:flex;align-items:center;gap:12px}
+.kpi-icon{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:18px}
+.kpi-val{font-size:21px;font-weight:800;line-height:1.15}
+.kpi-lbl{font-size:11px;color:var(--muted);font-weight:600;margin-top:2px}
+
+/* Filters */
+.filter-bar{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+.filter-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.cat-pills{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.cat-pills::-webkit-scrollbar{display:none}
+.cat-pill{padding:6px 12px;border-radius:99px;font-size:12px;font-weight:700;background:var(--surface);border:1px solid var(--border);color:var(--muted);white-space:nowrap;transition:.15s}
+.cat-pill.active{background:var(--text);color:var(--surface);border-color:var(--text)}
+.role-chip{padding:4px 10px;border-radius:99px;font-size:11.5px;font-weight:700;background:var(--surface2);border:1px solid var(--border);color:var(--muted);white-space:nowrap;transition:.15s}
+.role-chip.active{background:var(--teal-soft);color:var(--teal);border-color:var(--teal)}
+.toggle-wrap{display:inline-flex;align-items:center;gap:7px;background:var(--surface);border:1px solid var(--border);padding:6px 11px;border-radius:99px;font-size:12px;font-weight:700;cursor:pointer}
+.toggle-wrap input{accent-color:var(--rose);width:15px;height:15px;cursor:pointer}
+
+/* Scenario Grid */
+.sc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(275px,1fr));gap:14px}
+.sc-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:15px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:9px;transition:.18s;position:relative}
+.sc-card:hover{transform:translateY(-2px);border-color:var(--teal);box-shadow:var(--shadow-lg)}
+.sc-card.done{border-color:var(--emerald)}
+.sc-title{font-size:14.5px;font-weight:800;line-height:1.32}
+.sc-hook{font-size:12.5px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.dots{display:inline-flex;gap:3px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--border)}
+.dot.on{background:var(--amber)}
+.dot.hard{background:var(--rose)}
+
+/* Simulator */
+.sim-top{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center}
+@media(max-width:740px){.sim-top{grid-template-columns:1fr;text-align:center}.sim-top .row,.sim-top .between{justify-content:center}}
+.avatar-box{width:74px;height:74px;border-radius:20px;background:linear-gradient(135deg,var(--indigo-soft),var(--teal-soft));display:flex;align-items:center;justify-content:center;margin:0 auto;border:2px solid var(--border)}
+.meter{margin-top:6px}
+.meter-head{display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:4px}
+.meter-track{height:10px;background:var(--bg);border-radius:99px;overflow:hidden;border:1px solid var(--border)}
+.meter-fill{height:100%;border-radius:99px;transition:width .4s cubic-bezier(.22,1,.36,1)}
+.sim-controls{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}
+.ctrl-sel{padding:6px 9px;border-radius:9px;border:1px solid var(--border);background:var(--surface2);font-size:12px;font-weight:600}
+.timer-col{display:flex;flex-direction:column;align-items:center;gap:6px}
+.timer-ring{position:relative;width:58px;height:58px;display:flex;align-items:center;justify-content:center}
+.timer-ring svg{transform:rotate(-90deg)}
+.timer-num{position:absolute;font-size:13px;font-weight:800}
+.brief-box{margin-top:10px;padding:10px 12px;border-radius:11px;background:var(--surface2);border:1px solid var(--border);font-size:12.5px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
+
+/* Chat */
+.chat-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);display:flex;flex-direction:column;height:460px}
+.chat-log{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:85%;display:flex;flex-direction:column;gap:4px}
+.msg.ai{align-self:flex-start}
+.msg.user{align-self:flex-end;align-items:flex-end}
+.bubble{padding:11px 14px;border-radius:16px;font-size:13.5px;line-height:1.5;word-wrap:break-word;white-space:pre-wrap}
+.msg.ai .bubble{background:var(--surface2);border:1px solid var(--border);border-bottom-left-radius:4px}
+.msg.user .bubble{background:linear-gradient(135deg,var(--teal),var(--indigo));color:#fff;border-bottom-right-radius:4px}
+.msg-meta{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:11px;color:var(--muted)}
+.msg-act{padding:2px 7px;border-radius:6px;border:1px solid var(--border);background:var(--surface);font-size:10.5px;font-weight:700;color:var(--muted)}
+.msg-act:hover:not(:disabled){border-color:var(--indigo);color:var(--indigo)}
+.typing-dots{display:inline-flex;gap:4px;padding:4px 2px}
+.typing-dots span{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:bounce 1.2s infinite ease-in-out}
+.typing-dots span:nth-child(2){animation-delay:.18s}
+.typing-dots span:nth-child(3){animation-delay:.36s}
+@keyframes bounce{0%,80%,100%{transform:scale(.7);opacity:.5}40%{transform:scale(1.1);opacity:1}}
+.hint-box{margin:0 12px 8px;padding:10px 12px;border-radius:12px;background:var(--indigo-soft);font-size:12.5px;color:var(--text);display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.timer-banner{margin:0 12px 8px;padding:9px 12px;border-radius:12px;background:var(--amber-soft);font-size:12.5px;color:#92400e;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+[data-theme="dark"] .timer-banner{color:var(--amber)}
+.composer{padding:10px 12px;border-top:1px solid var(--border);display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--surface2);border-radius:0 0 var(--r) var(--r)}
+.composer input{flex:1;min-width:190px;padding:10px 13px;border-radius:12px;border:1px solid var(--border);background:var(--surface);outline:none}
+.composer input:focus{border-color:var(--indigo)}
+.mic-btn.recording{background:var(--rose)!important;color:#fff!important;animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+
+/* Debrief */
+.debrief{background:var(--surface);border:2px solid var(--indigo);border-radius:var(--r);padding:18px;box-shadow:var(--shadow-lg);margin-top:14px}
+.comp-row{display:grid;grid-template-columns:155px 1fr 40px;gap:10px;align-items:center;font-size:12px;font-weight:700;margin-bottom:4px}
+.comp-ev{font-size:11.5px;color:var(--muted);margin:0 0 10px 0;padding-left:4px}
+.quote-card{padding:11px 13px;border-radius:12px;border:1px solid var(--border);background:var(--surface2);margin-top:8px}
+.quote-card.strength{border-left:4px solid var(--emerald)}
+.quote-card.improve{border-left:4px solid var(--amber)}
+.quote-raw{font-style:italic;font-size:13px;margin:4px 0}
+.quote-rewrite{margin-top:6px;padding:7px 10px;border-radius:8px;background:var(--teal-soft);color:var(--text);font-size:12.5px}
+.two-col{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-top:12px}
+
+/* Ladder */
+.stage-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+@media(max-width:600px){.stage-bar{grid-template-columns:1fr}}
+.stage-chip{padding:9px;border-radius:12px;background:var(--surface2);border:1px solid var(--border);font-size:12px;font-weight:700;text-align:center}
+.day-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:10px;margin:16px 0}
+.day-tile{height:64px;border-radius:16px;border:2px solid var(--border);background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:15px;transition:.16s}
+.day-tile:hover{border-color:var(--indigo);transform:translateY(-2px)}
+.day-tile.done{background:var(--emerald-soft);border-color:var(--emerald);color:#047857}
+[data-theme="dark"] .day-tile.done{color:var(--emerald)}
+.day-tile.current{border-color:var(--indigo);box-shadow:0 0 0 3px var(--indigo-soft);color:var(--indigo)}
+.day-tile small{font-size:10px;font-weight:700}
+
+/* Missions */
+.slider-row{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:700;margin-top:7px}
+.slider-row input[type="range"]{flex:1;accent-color:var(--indigo)}
+.bar-compare{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+
+/* Playbook */
+.pb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-bottom:18px}
+.pb-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:15px;box-shadow:var(--shadow);cursor:pointer;transition:.18s}
+.pb-card:hover{border-color:var(--teal)}
+.formula{margin:10px 0;padding:8px 10px;border-radius:10px;background:var(--teal-soft);color:var(--teal);font-size:12px;font-weight:800}
+.phrase-table,.hist-table{width:100%;border-collapse:collapse;font-size:12.5px}
+.phrase-table th,.phrase-table td,.hist-table th,.hist-table td{padding:9px 11px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+.phrase-table th,.hist-table th{font-size:11px;text-transform:uppercase;color:var(--muted)}
+
+/* Pilot Hub */
+.pilot-hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-bottom:14px}
+.survival-card{border:2px solid var(--border);border-radius:var(--r);padding:15px;background:var(--surface);box-shadow:var(--shadow)}
+.survival-card.pass{border-color:var(--emerald)}
+.export-box{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:12px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;overflow-x:auto;white-space:pre-wrap;word-break:break-all;margin-top:10px}
+details.hist-det summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--indigo)}
+
+/* Modal & Toast */
+.modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.55);backdrop-filter:blur(4px);z-index:80;display:none;align-items:center;justify-content:center;padding:16px}
+.modal-bg.open{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:20px;width:100%;max-width:500px;max-height:92vh;overflow-y:auto;padding:20px;box-shadow:var(--shadow-lg)}
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:11px}
+.field label{font-size:12px;font-weight:700;color:var(--muted)}
+.field input,.field select,.field textarea{padding:9px 12px;border-radius:10px;border:1px solid var(--border);background:var(--surface2);outline:none}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.toast{position:fixed;bottom:20px;right:20px;z-index:99;background:var(--text);color:var(--surface);padding:10px 15px;border-radius:12px;font-size:13px;font-weight:700;box-shadow:var(--shadow-lg);opacity:0;transform:translateY(12px);pointer-events:none;transition:.22s;max-width:90vw}
+.toast.show{opacity:1;transform:translateY(0)}
+.footer-note{text-align:center;font-size:11.5px;color:var(--muted);margin-top:26px;padding-top:14px;border-top:1px solid var(--border)}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <div class="brand">
+      <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <rect width="32" height="32" rx="9" fill="url(#lg)"/>
+        <path d="M9 14c0-3.3 3.1-6 7-6s7 2.7 7 6-3.1 6-7 6c-.9 0-1.8-.1-2.6-.4L9 22l1.1-3.3C9.4 17.3 9 15.7 9 14z" fill="#fff"/>
+        <defs><linearGradient id="lg" x1="0" y1="0" x2="32" y2="32"><stop stop-color="#0d9488"/><stop offset="1" stop-color="#4f46e5"/></linearGradient></defs>
+      </svg>
+      <span>CommCoach</span>
+      <span class="brand-badge">Pilot v4</span>
+    </div>
+
+    <nav class="nav" id="main-nav">
+      <button class="nav-btn active" data-tab="scenarios">🎯 <span data-i18n="nav_scenarios">Tình huống</span></button>
+      <button class="nav-btn" data-tab="simulator">⚡ <span data-i18n="nav_sim">Phòng luyện</span></button>
+      <button class="nav-btn" data-tab="ladder">🗓️ <span data-i18n="nav_ladder">Lộ trình 14 ngày</span></button>
+      <button class="nav-btn" data-tab="missions">🚀 <span data-i18n="nav_missions">Nhiệm vụ</span></button>
+      <button class="nav-btn" data-tab="playbook">📚 <span data-i18n="nav_playbook">Cẩm nang</span></button>
+      <button class="nav-btn" data-tab="pilot">📊 <span data-i18n="nav_pilot">Pilot</span></button>
+    </nav>
+
+    <div class="h-actions">
+      <button class="icon-btn" id="btn-lang" title="Đổi ngôn ngữ giao diện">VI-EN</button>
+      <button class="icon-btn" id="btn-theme" title="Sáng / Tối">🌙</button>
+      <button class="icon-btn" id="btn-settings" title="Cài đặt AI & Dữ liệu">⚙️</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- TAB 1: SCENARIOS -->
+  <section id="view-scenarios" class="view active">
+    <div id="pilot-welcome-strip" class="notice hidden"></div>
+    <div class="kpi-grid" id="kpi-strip"></div>
+
+    <div class="filter-bar">
+      <div class="filter-row">
+        <div class="cat-pills" id="cat-pills"></div>
+        <div class="row">
+          <label class="toggle-wrap" title="Khóa gợi ý lượt 1, ẩn bẫy trước khi luyện & tăng phản kháng">
+            <input type="checkbox" id="global-conf-toggle">
+            <span data-i18n="conf_mode">🛡️ Tự tin thực chiến</span>
+          </label>
+          <button class="btn btn-primary btn-sm" id="btn-open-custom" data-i18n="btn_custom">+ Tự tạo</button>
+        </div>
+      </div>
+      <div class="row" id="role-filter-row">
+        <span style="font-size:11.5px;font-weight:700;color:var(--muted)" data-i18n="lbl_role_filter">Nhóm Pilot:</span>
+        <div class="cat-pills" id="role-pills"></div>
+      </div>
+    </div>
+
+    <div class="sc-grid" id="sc-grid"></div>
+  </section>
+
+  <!-- TAB 2: SIMULATOR -->
+  <section id="view-simulator" class="view">
+    <div class="card" style="margin-bottom:14px">
+      <div class="sim-top">
+        <div class="avatar-box" id="sim-avatar"></div>
+        <div>
+          <div class="between">
+            <div>
+              <h2 id="sim-title" style="font-size:17px;font-weight:800"></h2>
+              <div id="sim-role" style="font-size:12px;color:var(--muted);font-weight:600"></div>
+            </div>
+            <div class="row">
+              <span class="pill pill-indigo" id="sim-mode-badge">Demo thông minh</span>
+              <span class="pill pill-amber" id="sim-hidden-badge">🔒 Nút thắt ẩn</span>
+              <span class="pill pill-rose hidden" id="sim-trap-badge">⚠️ Đã dính bẫy</span>
+            </div>
+          </div>
+          <div class="meter">
+            <div class="meter-head"><span>🤝 <span data-i18n="lbl_trust">Tin tưởng (Trust)</span></span><span id="trust-val">35%</span></div>
+            <div class="meter-track"><div class="meter-fill" id="trust-bar" style="width:35%;background:var(--emerald)"></div></div>
+          </div>
+          <div class="meter">
+            <div class="meter-head"><span>🔥 <span data-i18n="lbl_tension">Căng thẳng (Tension)</span></span><span id="tension-val">60%</span></div>
+            <div class="meter-track"><div class="meter-fill" id="tension-bar" style="width:60%;background:var(--rose)"></div></div>
+          </div>
+        </div>
+        <div class="timer-col">
+          <div class="timer-ring" id="timer-wrap">
+            <svg width="58" height="58">
+              <circle cx="29" cy="29" r="24" stroke="var(--border)" stroke-width="5" fill="none"/>
+              <circle id="timer-arc" cx="29" cy="29" r="24" stroke="var(--indigo)" stroke-width="5" fill="none" stroke-dasharray="150.8" stroke-dashoffset="0" stroke-linecap="round"/>
+            </svg>
+            <span class="timer-num" id="timer-num">∞</span>
+          </div>
+          <button class="msg-act hidden" id="btn-timer-start">▶ Bắt đầu</button>
+        </div>
+      </div>
+
+      <div class="sim-controls">
+        <select class="ctrl-sel" id="sel-persona" title="Tính cách đối phương">
+          <option value="defensive">🛡️ Phòng thủ</option>
+          <option value="dismissive">😒 Gạt bỏ</option>
+          <option value="escalating">🔥 Căng thẳng</option>
+          <option value="random">🎲 Ngẫu nhiên thực chiến</option>
+        </select>
+        <select class="ctrl-sel" id="sel-timer" title="Đồng hồ phản xạ">
+          <option value="0">⏱ Tắt đồng hồ</option>
+          <option value="30">⏱ 30 giây / lượt</option>
+          <option value="20">⏱ 20 giây / lượt</option>
+          <option value="15">⏱ 15 giây / lượt</option>
+        </select>
+        <select class="ctrl-sel" id="sel-sim-lang" title="Ngôn ngữ hội thoại">
+          <option value="vi">🇻🇳 Tiếng Việt</option>
+          <option value="en">🇬🇧 English</option>
+        </select>
+        <label class="toggle-wrap" style="padding:4px 10px">
+          <input type="checkbox" id="sim-conf-toggle">
+          <span data-i18n="lock_l1">🔒 Khóa gợi ý L1</span>
+        </label>
+        <button class="btn btn-soft btn-sm" id="btn-toggle-brief">📋 Xem bối cảnh & bẫy</button>
+        <span class="pill pill-indigo" id="sim-self-pill">Tự chủ 100%</span>
+        <button class="btn btn-soft btn-sm" id="btn-restart" style="margin-left:auto" data-i18n="btn_restart">↺ Làm lại</button>
+      </div>
+
+      <div class="brief-box hidden" id="sim-brief-box"></div>
+    </div>
+
+    <div class="chat-box">
+      <div class="chat-log" id="chat-log"></div>
+      <div class="timer-banner hidden" id="timer-banner">
+        <span>⏱ Đồng hồ đang chờ bạn đọc xong tình huống — nhấn <b>Bắt đầu</b> hoặc bắt đầu gõ để tính giờ.</span>
+        <button class="btn btn-sm btn-primary" id="btn-banner-start">▶ Bắt đầu ngay</button>
+      </div>
+      <div class="hint-box hidden" id="hint-box">
+        <span id="hint-text"></span>
+        <button class="msg-act" id="btn-close-hint">✕</button>
+      </div>
+      <div class="composer">
+        <button class="btn btn-soft btn-sm mic-btn" id="btn-mic" title="Nhập giọng nói (khuyên dùng Chrome/Edge)">🎙️</button>
+        <button class="btn btn-soft btn-sm" id="btn-hint">💡 Gợi ý</button>
+        <input type="text" id="chat-input" placeholder="Nhập câu phản hồi của bạn hoặc nhấn micro để nói thành tiếng...">
+        <button class="btn btn-primary btn-sm" id="btn-send" data-i18n="btn_send">Gửi ➤</button>
+        <button class="btn btn-danger btn-sm" id="btn-debrief" data-i18n="btn_debrief">Kết thúc & Chấm điểm</button>
+      </div>
+    </div>
+
+    <div id="debrief-panel" class="hidden"></div>
+  </section>
+
+  <!-- TAB 3: 14-DAY LADDER -->
+  <section id="view-ladder" class="view">
+    <div class="card">
+      <div class="between">
+        <div>
+          <h2 style="font-size:19px;font-weight:800" data-i18n="ladder_title">🗓️ Lộ trình 14 ngày tăng dần độ khó</h2>
+          <p style="font-size:13px;color:var(--muted)" data-i18n="ladder_sub">Từ vùng an toàn đến thực chiến áp lực cao — mỗi ngày 10–15 phút.</p>
+        </div>
+        <div class="row">
+          <select class="ctrl-sel" id="sel-ladder-lang" title="Ngôn ngữ luyện lộ trình">
+            <option value="pref">🌐 Theo lựa chọn hiện tại</option>
+            <option value="vi">🇻🇳 Toàn bộ Tiếng Việt</option>
+            <option value="en">🇬🇧 Toàn bộ English</option>
+            <option value="alt">🔄 Xen kẽ VI–EN</option>
+          </select>
+          <span class="pill pill-emerald" id="ladder-count-pill">0 / 14 ngày</span>
+        </div>
+      </div>
+      <div class="meter" style="margin-top:12px">
+        <div class="meter-track" style="height:12px"><div class="meter-fill" id="ladder-bar" style="width:0%;background:linear-gradient(90deg,var(--teal),var(--indigo))"></div></div>
+      </div>
+      <div class="stage-bar">
+        <div class="stage-chip">🌱 Chặng 1: An toàn (N1–5)</div>
+        <div class="stage-chip">⚡ Chặng 2: Áp lực vừa (N6–10)</div>
+        <div class="stage-chip">🔥 Chặng 3: Thực chiến (N11–14)</div>
+      </div>
+      <div class="day-grid" id="day-grid"></div>
+    </div>
+    <div id="day-detail" class="card" style="margin-top:14px"></div>
+  </section>
+
+  <!-- TAB 4: MISSIONS -->
+  <section id="view-missions" class="view">
+    <div class="kpi-grid">
+      <div class="card" style="grid-column:span 2">
+        <div class="between">
+          <h3 style="font-size:15px;font-weight:800">📉 So sánh Lo âu Dự đoán vs. Thực tế (1–10)</h3>
+          <span class="pill pill-emerald" id="mission-delta-pill">Chưa có dữ liệu</span>
+        </div>
+        <div class="bar-compare">
+          <div>
+            <div class="meter-head"><span>Trước khi làm (Dự đoán)</span><span id="avg-pred">—</span></div>
+            <div class="meter-track"><div class="meter-fill" id="bar-pred" style="width:0%;background:var(--amber)"></div></div>
+          </div>
+          <div>
+            <div class="meter-head"><span>Sau khi làm (Thực tế)</span><span id="avg-act">—</span></div>
+            <div class="meter-track"><div class="meter-fill" id="bar-act" style="width:0%;background:var(--emerald)"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-icon" style="background:var(--teal-soft);color:var(--teal)">🛡️</div>
+        <div>
+          <div class="kpi-val" id="mission-sr-val">—</div>
+          <div class="kpi-lbl">Chỉ số Tự chủ TB trên app</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="between" style="margin-bottom:12px">
+      <h3 style="font-size:16px;font-weight:800">Danh sách nhiệm vụ đời thật</h3>
+      <button class="btn btn-primary btn-sm" id="btn-open-new-mission">+ Thêm nhiệm vụ mới</button>
+    </div>
+
+    <div id="missions-list" style="display:flex;flex-direction:column;gap:12px"></div>
+  </section>
+
+  <!-- TAB 5: PLAYBOOK -->
+  <section id="view-playbook" class="view">
+    <div class="between" style="margin-bottom:12px">
+      <h2 style="font-size:19px;font-weight:800" data-i18n="pb_title">📚 6 Khung tư duy xử lý tình huống</h2>
+      <span style="font-size:12px;color:var(--muted)">Chạm vào thẻ để ẩn/hiện ví dụ VI / EN</span>
+    </div>
+    <div class="pb-grid" id="pb-grid"></div>
+
+    <div class="card">
+      <div class="between" style="margin-bottom:10px">
+        <h3 style="font-size:16px;font-weight:800">🔄 Chuyển sắc thái: Việt khéo léo vs. Anh trực diện</h3>
+        <input type="text" id="phrase-search" placeholder="Tìm tình huống (từ chối, góp ý...)" style="padding:7px 12px;border-radius:10px;border:1px solid var(--border);background:var(--surface2);font-size:12.5px;min-width:210px">
+      </div>
+      <div style="overflow-x:auto">
+        <table class="phrase-table">
+          <thead><tr><th>Tình huống</th><th>🇻🇳 Cách nói Á Đông (mềm mỏng)</th><th>🇬🇧 Cách nói Quốc tế (trực diện)</th></tr></thead>
+          <tbody id="phrase-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 6: PILOT HUB -->
+  <section id="view-pilot" class="view">
+    <div class="card" style="margin-bottom:14px">
+      <div class="between">
+        <div>
+          <h2 style="font-size:19px;font-weight:800">📊 Trung tâm Pilot 14 ngày (Ẩn danh)</h2>
+          <p style="font-size:12.5px;color:var(--muted)" id="pilot-meta-line"></p>
+        </div>
+        <button class="btn btn-soft btn-sm" id="btn-edit-profile">✏️ Đổi mã / Nhóm Pilot</button>
+      </div>
+    </div>
+
+    <div class="pilot-hero" id="pilot-survival-cards"></div>
+    <div class="kpi-grid" id="pilot-extra-kpis"></div>
+
+    <div class="card" style="margin-bottom:14px">
+      <div class="between">
+        <div>
+          <h3 style="font-size:15.5px;font-weight:800">📤 Nộp báo cáo ẩn danh (Ngày 7 & Ngày 14)</h3>
+          <p style="font-size:12px;color:var(--muted)">Xuất dữ liệu tóm tắt để đo 2 chỉ số sống còn. <b>Không bao gồm API Key, nội dung chat hay ghi chú riêng tư.</b></p>
+        </div>
+        <div class="row">
+          <button class="btn btn-primary btn-sm" id="btn-copy-pilot">📋 Sao chép dòng CSV</button>
+          <button class="btn btn-soft btn-sm" id="btn-dl-csv">⬇️ Tải CSV</button>
+          <button class="btn btn-soft btn-sm" id="btn-dl-json">⬇️ Sao lưu JSON</button>
+          <label class="btn btn-soft btn-sm" style="cursor:pointer">
+            📥 Khôi phục JSON
+            <input type="file" id="inp-import-json" accept="application/json" class="hidden">
+          </label>
+        </div>
+      </div>
+      <div class="export-box" id="pilot-export-preview"></div>
+    </div>
+
+    <div class="card">
+      <div class="between" style="margin-bottom:10px">
+        <h3 style="font-size:15.5px;font-weight:800">🕒 Lịch sử phiên luyện tập</h3>
+        <span class="pill pill-muted" id="hist-count-pill">0 phiên</span>
+      </div>
+      <div id="pilot-history-list"></div>
+    </div>
+  </section>
+
+  <footer class="footer-note">
+    CommCoach Pilot v4 · Công cụ hỗ trợ rèn kỹ năng giao tiếp tình huống, không thay thế tư vấn tâm lý chuyên môn. Vui lòng không nhập dữ liệu mật công ty hoặc thông tin định danh cá nhân (PII) thật khi thử nghiệm.
+  </footer>
+</main>
+
+<!-- ONBOARDING MODAL -->
+<div class="modal-bg" id="modal-onboarding">
+  <div class="modal">
+    <div class="between" style="margin-bottom:10px">
+      <h3 style="font-size:17px;font-weight:800">👋 Chào mừng đến với Pilot 14 ngày</h3>
+      <span class="pill pill-teal">Ẩn danh</span>
+    </div>
+    <p style="font-size:12.5px;color:var(--muted);margin-bottom:12px">Dữ liệu bắt đầu hoàn toàn sạch (0 phiên, 0 nhiệm vụ giả). Thiết lập thông tin ẩn danh dưới đây để app tự đo đúng 2 chỉ số sống còn trong 14 ngày dùng thử:</p>
+    <ul style="font-size:12.5px;margin:0 0 12px 18px;color:var(--text)">
+      <li><b>Chỉ số 1:</b> Hoàn thành ≥ 3 phiên luyện / tuần</li>
+      <li><b>Chỉ số 2:</b> Tick xong ≥ 1 nhiệm vụ áp dụng ngoài đời thật</li>
+    </ul>
+    <div class="field-row">
+      <div class="field">
+        <label>Mã người thử nghiệm (ẩn danh)</label>
+        <input id="ob-id" placeholder="VD: P01, P15...">
+      </div>
+      <div class="field">
+        <label>Nhóm vai trò của bạn</label>
+        <select id="ob-cohort">
+          <option value="mgr">🧭 Quản lý mới</option>
+          <option value="sales">💼 Sales / Kinh doanh</option>
+          <option value="cs">🎧 CSKH / Vận hành</option>
+          <option value="interview">🎯 Chuẩn bị phỏng vấn</option>
+          <option value="other">✨ Khác</option>
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label>Ngôn ngữ luyện mặc định</label>
+      <select id="ob-lang">
+        <option value="vi">🇻🇳 Tiếng Việt</option>
+        <option value="en">🇬🇧 English</option>
+      </select>
+    </div>
+    <label style="display:flex;gap:8px;align-items:flex-start;font-size:12px;color:var(--muted);margin:8px 0 14px;cursor:pointer">
+      <input type="checkbox" id="ob-agree" checked style="margin-top:2px;accent-color:var(--teal)">
+      <span>Tôi hiểu đây là bản Pilot cá nhân (lưu cục bộ trên trình duyệt), không nhập thông tin mật công ty/PII và công cụ không thay thế tư vấn tâm lý.</span>
+    </label>
+    <div class="row" style="justify-content:flex-end">
+      <button class="btn btn-primary" id="btn-ob-start">Bắt đầu 14 ngày Pilot →</button>
+    </div>
+  </div>
+</div>
+
+<!-- SETTINGS MODAL -->
+<div class="modal-bg" id="modal-settings">
+  <div class="modal">
+    <div class="between" style="margin-bottom:12px">
+      <h3 style="font-size:16px;font-weight:800">⚙️ Cài đặt AI & Bảo mật Pilot</h3>
+      <button class="icon-btn" data-close="modal-settings">✕</button>
+    </div>
+    <div class="notice notice-amber" style="margin-bottom:12px;font-size:12px">
+      <span>🔒 <b>Lưu ý bảo mật bản Pilot (BYOK):</b> API Key chỉ được gửi trực tiếp từ trình duyệt của bạn tới Google Gemini và <b>không</b> bao gồm trong file xuất Pilot. Không dán thông tin mật của công ty vào tình huống.</span>
+    </div>
+    <div class="field">
+      <label>Gemini API Key (để trống = chạy Demo thông minh)</label>
+      <input type="password" id="inp-api-key" placeholder="AIza..." autocomplete="off">
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>Nơi lưu API Key</label>
+        <select id="sel-key-storage">
+          <option value="session">Chỉ phiên này (an toàn hơn)</option>
+          <option value="local">Ghi nhớ trên máy này</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Model Gemini</label>
+        <input id="inp-api-model" value="gemini-3-flash-preview" placeholder="gemini-3-flash-preview">
+      </div>
+    </div>
+    <div class="between" style="margin-top:8px">
+      <button class="btn btn-danger btn-sm" id="btn-reset-data">🗑️ Xóa toàn bộ dữ liệu</button>
+      <div class="row">
+        <button class="btn btn-soft btn-sm" data-close="modal-settings">Đóng</button>
+        <button class="btn btn-primary btn-sm" id="btn-save-key">Lưu cài đặt</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CUSTOM SCENARIO MODAL -->
+<div class="modal-bg" id="modal-custom">
+  <div class="modal">
+    <div class="between" style="margin-bottom:12px">
+      <h3 style="font-size:16px;font-weight:800">✨ Tự tạo tình huống mới</h3>
+      <button class="icon-btn" data-close="modal-custom">✕</button>
+    </div>
+    <div class="field"><label>Tên tình huống *</label><input id="c-title" placeholder="VD: Từ chối sếp gọi họp ngoài giờ"></div>
+    <div class="field-row">
+      <div class="field">
+        <label>Nhóm tình huống</label>
+        <select id="c-cat">
+          <option value="boss">👔 Sếp – Nhân viên</option>
+          <option value="peer">🤝 Đồng nghiệp</option>
+          <option value="client">💼 Khách hàng</option>
+          <option value="mgr">🧭 Quản lý</option>
+          <option value="interview">🎯 Phỏng vấn</option>
+          <option value="life">🏠 Gia đình</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Độ khó</label>
+        <select id="c-diff">
+          <option value="1">1 — Dễ</option>
+          <option value="2" selected>2 — Trung bình</option>
+          <option value="3">3 — Căng thẳng cao</option>
+        </select>
+      </div>
+    </div>
+    <div class="field"><label>Vai đối phương</label><input id="c-role" placeholder="VD: Trưởng phòng nóng tính"></div>
+    <div class="field"><label>Câu mở đầu của đối phương *</label><textarea id="c-opener" rows="2" placeholder="Tối nay em làm gấp bản báo cáo này giúp anh nhé..."></textarea></div>
+    <div class="field"><label>Nút thắt ẩn (chỉ mở khi hỏi đúng)</label><input id="c-hidden" placeholder="VD: Sếp bị giám đốc hỏi đột xuất lúc 8h sáng mai"></div>
+    <div class="field"><label>Bẫy phản ứng cần tránh</label><input id="c-trap" placeholder="VD: Nói 'Em bận lắm' hoặc im lặng nhận bừa"></div>
+    <div class="field"><label>Gợi ý chiến thuật</label><input id="c-tip" placeholder="VD: Hỏi thứ tự ưu tiên & đề xuất đổi việc (trade-off)"></div>
+    <div class="row" style="justify-content:flex-end">
+      <button class="btn btn-soft btn-sm" data-close="modal-custom">Hủy</button>
+      <button class="btn btn-primary btn-sm" id="btn-create-custom">Tạo & Luyện ngay</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD MISSION MODAL -->
+<div class="modal-bg" id="modal-mission">
+  <div class="modal">
+    <div class="between" style="margin-bottom:12px">
+      <h3 style="font-size:16px;font-weight:800">🚀 Thêm nhiệm vụ đời thật</h3>
+      <button class="icon-btn" data-close="modal-mission">✕</button>
+    </div>
+    <div class="field">
+      <label>Bước thử nhỏ bạn sẽ làm ngoài đời *</label>
+      <input id="m-inp-title" placeholder="VD: Hỏi sếp thứ tự ưu tiên trước khi nhận thêm việc">
+    </div>
+    <div class="field">
+      <label>Độ lo lắng dự đoán TRƯỚC khi làm: <b id="m-inp-pred-lbl">6</b>/10</label>
+      <input type="range" id="m-inp-pred" min="1" max="10" value="6" style="accent-color:var(--amber)">
+    </div>
+    <p style="font-size:12px;color:var(--muted);margin-bottom:14px">Điểm <b>Thực tế</b> sẽ để trống cho đến khi bạn làm xong ngoài đời và tự chấm lại — đảm bảo thống kê hoàn toàn trung thực.</p>
+    <div class="row" style="justify-content:flex-end">
+      <button class="btn btn-soft btn-sm" data-close="modal-mission">Hủy</button>
+      <button class="btn btn-primary btn-sm" id="btn-save-mission">Lưu nhiệm vụ</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM MODAL -->
+<div class="modal-bg" id="modal-confirm">
+  <div class="modal" style="max-width:400px">
+    <h3 id="cf-title" style="font-size:16px;font-weight:800;margin-bottom:8px">Xác nhận</h3>
+    <p id="cf-body" style="font-size:13px;color:var(--muted);margin-bottom:16px"></p>
+    <div class="row" style="justify-content:flex-end">
+      <button class="btn btn-soft btn-sm" data-close="modal-confirm">Hủy</button>
+      <button class="btn btn-danger btn-sm" id="cf-ok">Xác nhận</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  /* ================== CONFIG & DATA ================== */
+  const STORE_KEY = 'commcoach_v4_pilot_state';
+  const KEY_LOCAL = 'commcoach_v4_api_key';
+  const KEY_SESSION = 'commcoach_v4_api_key';
+
+  const COHORTS = {
+    mgr: { vi:'Quản lý mới', en:'New Manager', icon:'🧭' },
+    sales: { vi:'Sales / Kinh doanh', en:'Sales', icon:'💼' },
+    cs: { vi:'CSKH / Vận hành', en:'Customer Support', icon:'🎧' },
+    interview: { vi:'Chuẩn bị phỏng vấn', en:'Interview Prep', icon:'🎯' },
+    other: { vi:'Khác', en:'Other', icon:'✨' }
+  };
+
+  const CATS = [
+    { id:'all', vi:'Tất cả', en:'All', icon:'✨' },
+    { id:'boss', vi:'Sếp – Nhân viên', en:'Boss–Staff', icon:'👔' },
+    { id:'peer', vi:'Đồng nghiệp', en:'Peers', icon:'🤝' },
+    { id:'client', vi:'Khách hàng', en:'Clients', icon:'💼' },
+    { id:'mgr', vi:'Quản lý', en:'Managing', icon:'🧭' },
+    { id:'interview', vi:'Phỏng vấn', en:'Interview', icon:'🎯' },
+    { id:'life', vi:'Gia đình', en:'Family', icon:'🏠' }
+  ];
+
+  const I18N = {
+    nav_scenarios:{vi:'Tình huống',en:'Scenarios'},
+    nav_sim:{vi:'Phòng luyện',en:'Simulator'},
+    nav_ladder:{vi:'Lộ trình 14 ngày',en:'14-Day Ladder'},
+    nav_missions:{vi:'Nhiệm vụ',en:'Missions'},
+    nav_playbook:{vi:'Cẩm nang',en:'Playbook'},
+    nav_pilot:{vi:'Pilot',en:'Pilot'},
+    conf_mode:{vi:'🛡️ Tự tin thực chiến',en:'🛡️ Confidence Mode'},
+    btn_custom:{vi:'+ Tự tạo',en:'+ Custom'},
+    lbl_role_filter:{vi:'Nhóm Pilot:',en:'Pilot Cohort:'},
+    lbl_trust:{vi:'Tin tưởng (Trust)',en:'Trust'},
+    lbl_tension:{vi:'Căng thẳng (Tension)',en:'Tension'},
+    lock_l1:{vi:'🔒 Khóa gợi ý L1',en:'🔒 Lock Turn-1 Hint'},
+    btn_restart:{vi:'↺ Làm lại',en:'↺ Restart'},
+    btn_send:{vi:'Gửi ➤',en:'Send ➤'},
+    btn_debrief:{vi:'Kết thúc & Chấm điểm',en:'End & Debrief'},
+    ladder_title:{vi:'🗓️ Lộ trình 14 ngày tăng dần độ khó',en:'🗓️ 14-Day Exposure Ladder'},
+    ladder_sub:{vi:'Từ vùng an toàn đến thực chiến áp lực cao — mỗi ngày 10–15 phút.',en:'Gradual escalation from safe reps to high-pressure practice — 10–15 min/day.'},
+    pb_title:{vi:'📚 6 Khung tư duy xử lý tình huống',en:'📚 6 Situational Frameworks'}
+  };
+
+  const SCENARIOS = [
+    {id:'s1',cat:'boss',roles:['mgr'],diff:2,titleVi:'Từ chối nhận thêm việc gấp',titleEn:'Push back on urgent task',roleVi:'Quản lý trực tiếp',roleEn:'Direct Manager',goalVi:'Thỏa thuận lại thứ tự ưu tiên',goalEn:'Align on priorities',hookVi:'Sếp giao thêm dự án sát deadline mà bạn đang quá tải.',hookEn:'Boss drops an urgent task while you are overloaded.',hiddenVi:'Sếp bị ban giám đốc ép số liệu trước 10h sáng mai.',hiddenEn:'Boss is pressured by execs for numbers by 10 AM.',trapVi:'Nói "Em bận lắm không làm nổi" hoặc nhận bừa không hỏi ưu tiên.',trapEn:'Saying "I am too busy" flatly or blindly accepting overload.',trapKw:['bận lắm','không làm nổi','chịu thôi','quá tải rồi không','too busy','cannot do it'],openerVi:'Tối nay em làm xong thêm phần slide này cho anh nhé, mai cần sớm.',openerEn:'Can you finish this extra slide deck tonight? We need it early.',tipVi:'Hỏi điều gì ưu tiên nhất & đề xuất phương án đổi việc (trade-off).',tipEn:'Offer a priority trade-off instead of a flat no.',kw:['ưu tiên','deadline','sáng mai','priority','trade','đổi','tối nay','áp lực','cần sớm','dời']},
+    {id:'s2',cat:'boss',roles:['sales','interview'],diff:3,titleVi:'Đàm phán tăng lương',titleEn:'Negotiate a raise',roleVi:'Giám đốc bộ phận',roleEn:'Department Director',goalVi:'Giữ lập trường dựa trên giá trị',goalEn:'Anchor on measurable value',hookVi:'Bạn xin tăng lương nhưng sếp lấy lý do công ty đang tiết kiệm.',hookEn:'You ask for a raise; boss cites budget freeze.',hiddenVi:'Có quỹ giữ nhân sự chủ chốt nếu có số liệu ROI rõ ràng.',hiddenEn:'Retention budget exists for proven ROI.',trapVi:'So sánh lương với đồng nghiệp hoặc dọa nghỉ việc.',trapEn:'Comparing pay with peers or threatening to quit.',trapKw:['đồng nghiệp','người khác lương','nghỉ việc','bằng bạn','threat','quit','other people make','coworker'],openerVi:'Năm nay ngân sách chặt lắm, em đợi quý sau xem sao nhé.',openerEn:'Budgets are tight this year. Let us revisit next quarter.',tipVi:'Hỏi tiêu chí cụ thể & chốt mốc đánh giá kèm KPI đo lường.',tipEn:'Ask for clear criteria and lock a review milestone.',kw:['tiêu chí','kết quả','kpi','mốc','criteria','value','impact','quý sau','chỉ tiêu','roi']},
+    {id:'s3',cat:'boss',roles:['mgr','cs'],diff:3,titleVi:'Bị đổ lỗi trước cuộc họp',titleEn:'Blamed in a meeting',roleVi:'Sếp lớn nóng tính',roleEn:'Short-tempered Exec',goalVi:'Bảo vệ sự thật mà không mất bình tĩnh',goalEn:'Defend facts calmly',hookVi:'Sếp phê bình nhầm trách nhiệm của bạn ngay trước cả team.',hookEn:'Leader blames your team unfairly in front of others.',hiddenVi:'Sếp chỉ đọc bản báo cáo tóm tắt chưa cập nhật.',hiddenEn:'Boss only read an outdated summary.',trapVi:'Cãi tay đôi ngay lập tức trước đám đông.',trapEn:'Getting defensive and arguing publicly.',trapKw:['không phải lỗi em','anh nói sai','chứng cứ đâu','cãi','wrong','unfair','you are blaming','not my fault'],openerVi:'Sao phần số liệu này trễ mãi vậy? Team em làm việc kiểu gì thế?',openerEn:'Why is this data still late? What is going on with your team?',tipVi:'Ghi nhận áp lực, đưa 1 dữ kiện ngắn & hẹn rà soát sau họp.',tipEn:'Acknowledge urgency, state one fact, move details offline.',kw:['dữ kiện','cập nhật','báo cáo','sau họp','fact','update','align','kiểm tra','riêng']},
+    {id:'s4',cat:'boss',roles:['mgr','sales'],diff:2,titleVi:'Báo tin xấu trễ tiến độ',titleEn:'Deliver bad delay news',roleVi:'Trưởng dự án',roleEn:'Project Lead',goalVi:'Minh bạch & đưa 2 phương án',goalEn:'Be transparent with 2 options',hookVi:'Dự án có nguy cơ trễ 3 ngày do đối tác giao dữ liệu chậm.',hookEn:'Project may slip 3 days due to vendor delay.',hiddenVi:'Có thể tách bàn giao đợt 1 để khách hàng vẫn kịp họp.',hiddenEn:'Phase 1 can ship on time to save the demo.',trapVi:'Đổ hết lỗi cho bên thứ ba và không có phương án.',trapEn:'Blaming vendors without a recovery plan.',trapKw:['tại đối tác','tại bên kia','lỗi bên họ','không biết làm sao','vendor fault','their fault','nothing we can do'],openerVi:'Thứ Sáu này giao đúng hẹn chứ? Đừng nói với anh là có vấn đề nhé.',openerEn:'Are we still shipping Friday? Do not tell me there is an issue.',tipVi:'Báo sớm mức ảnh hưởng, kèm phương án A/B để sếp chọn.',tipEn:'State impact clearly and present Option A / Option B.',kw:['phương án','tách','đợt','giải pháp','option','plan','mitigate','sớm','đề xuất']},
+    {id:'s5',cat:'peer',roles:['cs'],diff:1,titleVi:'Nhắc đồng nghiệp trễ deadline',titleEn:'Follow up late peer',roleVi:'Đồng nghiệp ngang cấp',roleEn:'Peer Colleague',goalVi:'Giữ quan hệ mà vẫn chốt giờ gửi',goalEn:'Keep warmth and lock ETA',hookVi:'Bạn cần file của họ để hoàn thành báo cáo chiều nay.',hookEn:'You need their file to finish today’s report.',hiddenVi:'Họ đang kẹt 1 lỗi kỹ thuật nhưng ngại nhờ giúp.',hiddenEn:'They are stuck on a bug and shy to ask.',trapVi:'Nhắn giọng mỉa mai "Chắc quên rồi nhỉ?".',trapEn:'Sarcastic nudge like "Guess you forgot?"',trapKw:['quên rồi','lần nào cũng','chậm chạp','lề mề','forgot again','always late','lazy'],openerVi:'Ủa chiều nay cần hả? Mình đang lu bu quá chưa xong.',openerEn:'Oh you need it today? I am super swamped right now.',tipVi:'Dùng DESC: nêu tác động, hỏi có vướng gì không & chốt giờ gửi.',tipEn:'Ask if anything blocks them and agree on a specific ETA.',kw:['vướng','giúp','mấy giờ','hỗ trợ','block','help','eta','khi nào','gửi']},
+    {id:'s6',cat:'peer',roles:['mgr','interview'],diff:2,titleVi:'Đồng nghiệp gạt bỏ ý tưởng',titleEn:'Idea dismissed in meeting',roleVi:'Senior hay bảo thủ',roleEn:'Skeptical Senior',goalVi:'Khai thác rủi ro họ đang lo',goalEn:'Uncover their hidden concern',hookVi:'Bạn vừa đề xuất cách làm mới thì bị gạt phăng ngay.',hookEn:'Your proposal gets shut down immediately.',hiddenVi:'Họ từng làm cách tương tự và bị lỗi lớn năm ngoái.',hiddenEn:'A similar try failed badly last year.',trapVi:'Im lặng rút lui hoặc công kích cá nhân bảo thủ.',trapEn:'Shutting down or attacking them as stubborn.',trapKw:['bảo thủ','cũ kỹ','không chịu đổi mới','thôi bỏ đi','stubborn','outdated','never mind'],openerVi:'Cách đó nghe hay đấy nhưng ở đây không chạy được đâu.',openerEn:'Sounds nice in theory, but that will never work here.',tipVi:'Hỏi mở: "Anh đang lo rủi ro nào nhất ở cách này?".',tipEn:'Ask openly: "What risk worries you most about this?"',kw:['rủi ro','từng','lo','kinh nghiệm','risk','concern','worked','failed','trước đây']},
+    {id:'s7',cat:'peer',roles:['interview'],diff:2,titleVi:'Bị giành công trước sếp',titleEn:'Credit taken unfairly',roleVi:'Đồng nghiệp khéo miệng',roleEn:'Polished Peer',goalVi:'Ghi nhận phần đóng góp bình tĩnh',goalEn:'Claim credit gracefully',hookVi:'Họ trình bày ý tưởng của bạn như thể của riêng mình.',hookEn:'A peer presents your idea as solely theirs.',hiddenVi:'Họ đang chịu áp lực KPI cá nhân rất cao kỳ này.',hiddenEn:'They feel high pressure to prove impact.',trapVi:'Bóc phốt gay gắt ngay trong cuộc họp.',trapEn:'Calling them out aggressively publicly.',trapKw:['ăn cắp','của em mà','giành công','bạn ấy lấy','stole','that was mine','liar','took credit'],openerVi:'À mình chỉ muốn nhấn mạnh phần định hướng mình đã chuẩn bị.',openerEn:'I just wanted to highlight the direction I put together.',tipVi:'Bổ sung chi tiết thực thi để người nghe tự thấy vai trò của bạn.',tipEn:'Build calmly on the idea with specifics you executed.',kw:['phần mình','phối hợp','triển khai','chi tiết','together','built','executed','data','cùng']},
+    {id:'s8',cat:'peer',roles:['mgr','sales'],diff:2,titleVi:'Phòng ban khác không chịu hỗ trợ',titleEn:'Siloed team refuses help',roleVi:'Trưởng nhóm vận hành',roleEn:'Ops Lead',goalVi:'Tìm lợi ích chung để mở khóa',goalEn:'Find shared outcome',hookVi:'Yêu cầu của bạn bị từ chối vì "không thuộc KPI bên tôi".',hookEn:'Request blocked as "not our KPI."',hiddenVi:'Họ thiếu người nhưng sếp chưa duyệt tăng biên chế.',hiddenEn:'They are understaffed without approval.',trapVi:'Dọa "Vậy tôi escalate lên sếp lớn".',trapEn:'Threatening immediate escalation.',trapKw:['báo sếp lớn','escalate','kiện','phải làm','tell the ceo','report you','not fair'],openerVi:'Việc đó không nằm trong phạm vi bên mình đâu, bạn tự xử lý nhé.',openerEn:'That is out of our scope. Please handle it yourself.',tipVi:'Gắn việc đó với mục tiêu chung & hỏi cách giảm tải cho họ.',tipEn:'Link to shared goals and ask how to reduce their load.',kw:['chung','giảm tải','phạm vi','khách hàng','shared','load','support','phối hợp','thiếu người']},
+    {id:'s9',cat:'client',roles:['sales','cs'],diff:3,titleVi:'Hạ nhiệt khách hàng VIP giận dữ',titleEn:'De-escalate angry VIP',roleVi:'Khách hàng lớn',roleEn:'VIP Client',goalVi:'Xác nhận cảm xúc & chốt bước sửa',goalEn:'Validate anger & commit action',hookVi:'Hệ thống lỗi đúng giờ cao điểm, khách dọa hủy hợp đồng.',hookEn:'Outage hit peak hour; VIP threatens to cancel.',hiddenVi:'Khách phải báo cáo sếp lớn ngay trong sáng nay.',hiddenEn:'Client must brief their CEO this morning.',trapVi:'Giải thích kỹ thuật dài dòng ngay khi khách đang giận.',trapEn:'Jumping into technical excuses while they vent.',trapKw:['do server','lỗi kỹ thuật do','bên thứ ba','không phải do chúng tôi','server issue','calm down','bình tĩnh đi','read the contract'],openerVi:'Dịch vụ bên bạn làm ăn kiểu gì thế? Tôi muốn hủy hợp đồng ngay!',openerEn:'This service is unacceptable! I want to cancel right now!',tipVi:'Gọi tên cảm xúc trước, xin lỗi trực diện & gửi mốc cập nhật rõ.',tipEn:'Validate first, own the issue, and promise timed updates.',kw:['thông cảm','xin lỗi','ưu tiên','cập nhật','sorry','understand','update','báo cáo','sáng nay','trách nhiệm']},
+    {id:'s10',cat:'client',roles:['sales','cs'],diff:2,titleVi:'Khách yêu cầu làm thêm miễn phí',titleEn:'Push back scope creep',roleVi:'Khách hàng hay mặc cả',roleEn:'Bargaining Client',goalVi:'Giữ ranh giới mà vẫn thiện chí',goalEn:'Hold scope with warmth',hookVi:'Khách xin "làm giúp chút thôi" ngoài hợp đồng.',hookEn:'Client asks for extra free work outside scope.',hiddenVi:'Ngân sách quý này đã chốt, họ cần hóa đơn hợp lý cho quý sau.',hiddenEn:'Budget is frozen; they can add it next phase.',trapVi:'Đồng ý miễn phí ngay vì sợ mất lòng khách.',trapEn:'Saying yes for free to avoid awkwardness.',trapKw:['làm miễn phí cũng được','tặng luôn','thôi em làm giúp miễn phí','free of charge','do it for free','okay free'],openerVi:'Phần nhỏ này bên em làm thêm miễn phí giúp chị nhé, khách quen mà.',openerEn:'Could you throw this small extra feature in for free?',tipVi:'Khen ý tưởng, nêu ranh giới hợp đồng & đề xuất giai đoạn 2.',tipEn:'Affirm the idea, state scope, propose Phase 2 pricing.',kw:['phạm vi','giai đoạn','báo giá','hợp đồng','scope','phase','budget','đề xuất','quý sau']},
+    {id:'s11',cat:'client',roles:['sales'],diff:3,titleVi:'Bị ép giảm giá 30%',titleEn:'Defend 30% discount ask',roleVi:'Chuyên viên thu mua',roleEn:'Procurement Buyer',goalVi:'Đổi giá trị chứ không cắt giá suông',goalEn:'Trade scope, never cut blindly',hookVi:'Đối tác nói đối thủ rẻ hơn 30% để ép bạn hạ giá.',hookEn:'Buyer claims competitor is 30% cheaper.',hiddenVi:'Họ tin chất lượng bên bạn hơn nhưng cần lý do để trình sếp.',hiddenEn:'They prefer your quality but need justification.',trapVi:'Giảm giá ngay lập tức không điều kiện.',trapEn:'Caving immediately with a discount.',trapKw:['giảm ngay 30%','giảm giá luôn','bằng đối thủ','em giảm cho','match 30%','discount right away','lower the price'],openerVi:'Bên kia báo rẻ hơn em hẳn 30%. Em không giảm thì khó chốt lắm.',openerEn:'Your competitor is 30% cheaper. Match it or we walk.',tipVi:'Hỏi điều kiện quan trọng nhất & đề xuất gói tương ứng phạm vi.',tipEn:'Ask what matters most and adjust scope to fit budget.',kw:['giá trị','gói','điều kiện','phạm vi','value','scope','roi','compare','so sánh','trình sếp']},
+    {id:'s12',cat:'client',roles:['sales','cs'],diff:2,titleVi:'Khách đòi hoàn tiền quá hạn',titleEn:'Decline unfair refund',roleVi:'Khách hàng bức xúc',roleEn:'Frustrated Customer',goalVi:'Từ chối rõ nhưng cho lựa chọn thay thế',goalEn:'Say no clearly with alternatives',hookVi:'Khách dùng quá hạn bảo hành nhưng vẫn đòi hoàn 100%.',hookEn:'Customer demands full refund past policy window.',hiddenVi:'Họ chỉ thất vọng vì chưa biết cách dùng tính năng chính.',hiddenEn:'They are just frustrated learning a key feature.',trapVi:'Đọc nguyên văn chính sách một cách lạnh lùng.',trapEn:'Coldly reciting policy text.',trapKw:['theo quy định không','luật là luật','đọc kỹ hợp đồng','không giải quyết','policy says no','terms say','nothing I can do'],openerVi:'Tôi không hài lòng nên yêu cầu hoàn tiền 100% ngay lập tức.',openerEn:'I am unhappy and want a full refund immediately.',tipVi:'Đồng cảm, nêu giới hạn & tặng buổi hướng dẫn / voucher hỗ trợ.',tipEn:'Empathize, state limit, offer guided setup or credit.',kw:['hỗ trợ','hướng dẫn','thay thế','tính năng','option','guide','credit','giúp','khó dùng']},
+    {id:'s13',cat:'mgr',roles:['mgr'],diff:2,titleVi:'Góp ý nhân viên làm kém',titleEn:'Give tough performance feedback',roleVi:'Nhân viên nhạy cảm',roleEn:'Sensitive Report',goalVi:'Nói rõ vấn đề mà giữ động lực',goalEn:'Be direct yet supportive',hookVi:'Nhân viên lặp lại lỗi cẩu thả 3 lần trong tháng.',hookEn:'Direct report repeated careless errors 3 times.',hiddenVi:'Họ đang gặp chuyện gia đình và mất tập trung.',hiddenEn:'They are dealing with personal stress at home.',trapVi:'Chỉ trích tính cách "Em cẩu thả / vô trách nhiệm quá".',trapEn:'Attacking personality instead of behavior.',trapKw:['cẩu thả quá','vô trách nhiệm','kém quá','chẳng bao giờ làm đúng','careless','irresponsible','terrible','lazy'],openerVi:'Em thấy mình cố gắng nhiều rồi mà, sao sếp cứ soi mãi vậy?',openerEn:'I feel like I try hard—why do you keep nitpicking me?',tipVi:'Khen điểm mạnh cụ thể, nêu tác động lỗi & hỏi có khó khăn gì.',tipEn:'Cite specific impact and ask if anything is affecting focus.',kw:['tác động','khó khăn','hỗ trợ','cụ thể','impact','support','focus','lắng nghe','chuyện']},
+    {id:'s14',cat:'mgr',roles:['mgr'],diff:3,titleVi:'Hòa giải 2 nhân viên mâu thuẫn',titleEn:'Mediate team conflict',roleVi:'Nhân viên đang tức giận',roleEn:'Upset Team Member',goalVi:'Chuyển từ trách móc sang quy tắc chung',goalEn:'Shift blame to shared rules',hookVi:'Hai người giỏi trong team không chịu nói chuyện với nhau.',hookEn:'Two top performers stopped talking.',hiddenVi:'Cả hai đều thiếu rõ ràng về người quyết định cuối.',hiddenEn:'Both are unclear on final decision ownership.',trapVi:'Đứng về một phía trước khi nghe hết hai chiều.',trapEn:'Taking a side before hearing both perspectives.',trapKw:['bạn ấy sai rõ','em đúng rồi','bạn kia tệ','you are right','they are wrong','kick them'],openerVi:'Chị xem đi, bạn ấy cứ tự ý sửa việc của em rồi đổ lỗi!',openerEn:'They keep changing my work and blaming me!',tipVi:'Tách cảm xúc khỏi quy trình & thống nhất lại người chốt cuối.',tipEn:'Separate emotion from workflow and clarify ownership.',kw:['quy trình','rõ ràng','mục tiêu','vai trò','process','role','owner','thống nhất','quyết định']},
+    {id:'s15',cat:'mgr',roles:['mgr'],diff:3,titleVi:'Thông báo ngừng dự án tâm huyết',titleEn:'Sunset a beloved project',roleVi:'Trưởng nhóm tâm huyết',roleEn:'Invested Lead',goalVi:'Ghi nhận công sức & mở hướng mới',goalEn:'Honor effort & pivot forward',hookVi:'Công ty ngừng dự án team đã bỏ công 6 tháng.',hookEn:'Execs canceled a 6-month passion project.',hiddenVi:'Họ sợ công sức bị xem là vô ích khi xét thưởng cuối năm.',hiddenEn:'They fear effort will be ignored in reviews.',trapVi:'Nói qua loa "Quyết định trên xuống rồi, đành chịu".',trapEn:'Brushing off with "Just exec orders, deal with it."',trapKw:['trên xuống rồi','đành chịu','sếp quyết rồi','không làm gì được','exec orders','deal with it','move on'],openerVi:'Cả team làm ngày làm đêm 6 tháng, sao lại dẹp dễ dàng vậy?',openerEn:'We worked nights for 6 months—why kill it so easily?',tipVi:'Ghi nhận giá trị học được & cam kết bảo vệ thành tích đánh giá.',tipEn:'Acknowledge impact and affirm review recognition.',kw:['ghi nhận','đánh giá','học được','thành tích','recognize','review','next','giá trị','thưởng']},
+    {id:'s16',cat:'mgr',roles:['mgr'],diff:2,titleVi:'Giữ chân nhân sự giỏi muốn nghỉ',titleEn:'Retain resigning star',roleVi:'Nhân viên chủ chốt',roleEn:'Key Performer',goalVi:'Tìm nguyên nhân gốc rễ',goalEn:'Find real reason behind exit',hookVi:'Nhân sự tốt nhất gửi đơn nghỉ việc bất ngờ.',hookEn:'Your top talent hands in resignation.',hiddenVi:'Họ không rời đi vì lương mà vì cảm thấy hết cơ hội học.',hiddenEn:'They are leaving for growth, not money.',trapVi:'Vội vung tiền tăng lương mà không hỏi lý do thật.',trapEn:'Throwing money blindly without asking why.',trapKw:['tăng lương luôn','trả gấp đôi','tăng 20% nhé','stay for more money','counter offer right away'],openerVi:'Em quyết định rồi, em muốn tìm một môi trường mới để phát triển hơn.',openerEn:'I have decided to move on to grow somewhere new.',tipVi:'Lắng nghe lý do thật & vẽ lộ trình thử thách mới.',tipEn:'Ask what pulled them away before offering solutions.',kw:['phát triển','lý do','lộ trình','cơ hội','growth','learn','why','role','thử thách']},
+    {id:'s17',cat:'life',roles:['mgr'],diff:2,titleVi:'Từ chối người thân vay tiền',titleEn:'Decline family loan ask',roleVi:'Người thân lớn tuổi',roleEn:'Older Relative',goalVi:'Giữ tình cảm & ranh giới tài chính',goalEn:'Keep love and money boundary',hookVi:'Họ hàng hỏi vay số tiền lớn ngoài khả năng bạn.',hookEn:'A relative asks for a large loan you cannot afford.',hiddenVi:'Họ đang lo xoay xở khoản chi ngắn hạn và rất sĩ diện.',hiddenEn:'They face a short-term crunch and feel proud.',trapVi:'Thuyết giáo dài dòng về cách quản lý tài chính.',trapEn:'Lecturing them about managing money.',trapKw:['ai bảo chi tiêu','không biết tiết kiệm','lớn rồi phải tự lo','manage your money','irresponsible'],openerVi:'Cháu đi làm lương cao mà, cho bác vay tạm ít tiền xoay xở nhé.',openerEn:'You earn well now—can you lend me some money for a bit?',tipVi:'Thể hiện sự thương quý, nêu rõ giới hạn & đề xuất hỗ trợ nhỏ.',tipEn:'Express care, set a clear boundary, offer non-loan help.',kw:['thương','giới hạn','kế hoạch','hỗ trợ','care','budget','boundary','cảm thông','xoay xở']},
+    {id:'s18',cat:'life',roles:['cs'],diff:2,titleVi:'Góp ý việc nhà không đổ lỗi',titleEn:'Address shared chores',roleVi:'Bạn đời / bạn cùng nhà',roleEn:'Partner / Roommate',goalVi:'Dùng NVC không đổ lỗi',goalEn:'Use NVC without blame',hookVi:'Bạn mệt vì luôn phải tự lo hết việc nhà.',hookEn:'You feel drained doing most chores.',hiddenVi:'Người kia cũng đang stress công việc nên vô ý.',hiddenEn:'They feel burned out at work too.',trapVi:'Dùng từ tuyệt đối "Lúc nào / chẳng bao giờ làm gì".',trapEn:'Using "You never help with anything."',trapKw:['chẳng bao giờ','không bao giờ','lúc nào cũng','chỉ biết mỗi','you never','always me','lazy'],openerVi:'Sao lúc nào em cũng cằn nhằn thế? Anh đi làm mệt lắm chứ bộ.',openerEn:'Why are you always nagging? I am exhausted from work.',tipVi:'Nêu cảm xúc thật của mình & đề nghị 1 việc cụ thể nhỏ.',tipEn:'Share your feeling and request one concrete action.',kw:['mệt','cảm thấy','chia sẻ','cụ thể','feel','share','help','cùng nhau','áp lực']},
+    {id:'s19',cat:'life',roles:['cs'],diff:1,titleVi:'Nhắc bạn thân trả tiền',titleEn:'Ask friend to repay',roleVi:'Bạn thân hay quên',roleEn:'Forgetful Friend',goalVi:'Nhắc rõ mà vẫn tự nhiên',goalEn:'Ask directly yet warmly',hookVi:'Đến hẹn trả tiền 2 tháng rồi bạn chưa nhắc lại.',hookEn:'Friend is 2 months late repaying a loan.',hiddenVi:'Họ thực sự ngại mở lời vì chưa đủ một cục.',hiddenEn:'They feel awkward because they can only pay part.',trapVi:'Nói bóng gió vòng vo đến mức không rõ mốc trả.',trapEn:'Hinting vaguely with no clear date.',trapKw:['quỵt','mất uy tín','bạn bè kiểu gì','scam','never lend','deadbeat'],openerVi:'À dạo này bận quá quên khuấy mất, cuối tháng nhé bạn hiền!',openerEn:'So sorry I forgot—maybe end of month?',tipVi:'Nêu rõ mốc ngày & mở cửa cho phương án trả chia nhỏ.',tipEn:'Set a clear date and offer split repayment.',kw:['ngày','chia nhỏ','kế hoạch','date','split','part','rõ ràng','chuyển']},
+    {id:'s20',cat:'life',roles:['cs'],diff:1,titleVi:'Đáp khéo câu hỏi riêng tư',titleEn:'Deflect intrusive question',roleVi:'Họ hàng tò mò',roleEn:'Curious Relative',goalVi:'Giữ lễ phép & chuyển chủ đề mượt',goalEn:'Stay polite and pivot smoothly',hookVi:'Bữa cơm gia đình bị hỏi chuyện lương / kết hôn.',hookEn:'Dinner guest asks about salary or marriage.',hiddenVi:'Họ chỉ muốn bắt chuyện theo thói quen quan tâm cũ.',hiddenEn:'They just make small talk out of habit.',trapVi:'Cáu gắt làm cả bàn ăn ngượng ngùng.',trapEn:'Snapping angrily and killing the mood.',trapKw:['chuyện riêng đừng hỏi','vô duyên','kệ cháu','none of your business','rude','stop asking'],openerVi:'Bao giờ cưới thế? Lương tháng này được mấy chục rồi?',openerEn:'When are you getting married? How much do you earn now?',tipVi:'Mỉm cười đáp nhẹ 1 câu rồi hỏi ngược lại về họ.',tipEn:'Give a light one-liner and pivot back to them.',kw:['cảm ơn','vui','hỏi thăm','dạo này','pivot','smile','ask','thanks','sức khỏe']},
+    {id:'s21',cat:'interview',roles:['interview'],diff:2,titleVi:'Trả lời điểm yếu & khoảng trống CV',titleEn:'Answer weakness / CV gap',roleVi:'Nhà tuyển dụng (HR)',roleEn:'HR Interviewer',goalVi:'Trung thực kèm hành động khắc phục',goalEn:'Own honestly + show growth',hookVi:'HR xoáy sâu vào 6 tháng nghỉ việc hoặc điểm yếu thật.',hookEn:'Interviewer probes a 6-month gap or real weakness.',hiddenVi:'Họ không tìm người hoàn hảo mà sợ bạn đổ lỗi & thiếu tự nhận thức.',hiddenEn:'They test self-awareness and accountability, not perfection.',trapVi:'Dùng câu sáo rỗng "Điểm yếu của em là quá cầu toàn".',trapEn:'Cliché fake weakness like "I work too hard / perfectionist."',trapKw:['quá cầu toàn','làm việc quá chăm','không có điểm yếu','perfectionist','work too hard','no weakness'],openerVi:'Mình thấy CV bạn có khoảng trống 6 tháng — thật ra có vấn đề gì vậy?',openerEn:'I notice a 6-month gap on your CV. What really happened?',tipVi:'Nêu thẳng 1 ý thật + việc bạn đã chủ động học/làm để khắc phục.',tipEn:'Share one honest fact + concrete steps you took to grow.',kw:['học','cải thiện','chủ động','hành động','rút kinh nghiệm','learned','improved','built','course','action']},
+    {id:'s22',cat:'interview',roles:['interview','sales'],diff:3,titleVi:'Bị ép mức lương thấp trong phỏng vấn',titleEn:'Handle lowball salary anchor',roleVi:'Hiring Manager',roleEn:'Hiring Manager',goalVi:'Neo theo giá trị & phạm vi công việc',goalEn:'Anchor on value & total scope',hookVi:'HR nói ngân sách chỉ bằng 75% mức lương bạn kỳ vọng.',hookEn:'Recruiter says budget is 25% below your target.',hiddenVi:'Họ có dải lương mở rộng thêm 15–20% hoặc thưởng hiệu suất nếu đúng người.',hiddenEn:'Band can stretch 15–20% or add bonus for proven impact.',trapVi:'Nhận đại ngay vì sợ trượt hoặc phản ứng khinh khỉnh.',trapEn:'Immediately accepting lowball or reacting arrogantly.',trapKw:['thấp quá không làm','tùy công ty','sao cũng được','chịu thôi','too low goodbye','whatever you offer'],openerVi:'Ngân sách bên mình cho vị trí này tối đa chỉ vậy thôi, bạn chấp nhận chứ?',openerEn:'Our budget tops out well below your ask. Can you take it?',tipVi:'Hỏi tổng gói đãi ngộ, phạm vi KPI & đề xuất cơ chế xét lại sau thử việc.',tipEn:'Explore total comp, performance review, and measurable value.',kw:['tổng gói','thưởng','đánh giá','thử việc','phạm vi','total','bonus','review','range','value']},
+    {id:'s23',cat:'interview',roles:['interview'],diff:2,titleVi:'Kể thất bại & bất đồng với sếp cũ',titleEn:'Past failure & conflict story',roleVi:'Trưởng bộ phận tuyển dụng',roleEn:'Panel Interviewer',goalVi:'Dùng STAR nhận trách nhiệm không nói xấu',goalEn:'Use STAR, own lesson, no blame',hookVi:'Người phỏng vấn hỏi về lần bạn bất đồng gay gắt với sếp cũ.',hookEn:'Interviewer asks about a serious clash with your ex-boss.',hiddenVi:'Họ muốn chắc chắn bạn xử lý mâu thuẫn trưởng thành khi vào team.',hiddenEn:'They check maturity and coachability under disagreement.',trapVi:'Kể tội sếp cũ tệ hại và khẳng định mình hoàn toàn đúng.',trapEn:'Badmouthing your ex-boss and claiming zero fault.',trapKw:['sếp cũ tệ','sếp cũ bảo thủ','lỗi tại sếp','độc hại','toxic boss','my boss was terrible','completely wrong'],openerVi:'Kể mình nghe một lần bạn bất đồng mạnh với sếp cũ xem bạn xử lý sao?',openerEn:'Tell me about a time you strongly disagreed with a past manager.',tipVi:'Dùng STAR: tôn trọng góc nhìn sếp cũ, nêu phần bạn điều chỉnh & kết quả.',tipEn:'Apply STAR: respect context, state your ownership, share result.',kw:['bài học','trách nhiệm','góc nhìn','kết quả','trao đổi','lesson','owned','outcome','aligned','data']},
+    {id:'s24',cat:'interview',roles:['interview','sales'],diff:3,titleVi:'Phản biện case study gắt',titleEn:'Defend case under pushback',roleVi:'Giám đốc chuyên môn',roleEn:'Director Reviewer',goalVi:'Bảo vệ lập luận bằng giả định & số liệu',goalEn:'Defend logic with assumptions',hookVi:'Giám khảo ngắt lời và chê phương án của bạn "quá ngây thơ".',hookEn:'Reviewer interrupts calling your case plan "naive."',hiddenVi:'Họ cố tình thử áp lực xem bạn có bị lung lay hoặc cãi bừa không.',hiddenEn:'It is a stress test to check composure and structured thinking.',trapVi:'Rút lui ngay "À vâng em sai rồi" hoặc cãi cảm tính.',trapEn:'Collapsing instantly or arguing emotionally.',trapKw:['vâng em sai hết','ngây thơ thật','anh chưa hiểu ý','sorry I was totally wrong','you do not understand'],openerVi:'Giải pháp này nghe lý thuyết quá. Ra thực tế đụng khách khó là gãy ngay!',openerEn:'This sounds too theoretical. Real customers will tear it apart!',tipVi:'Ghi nhận rủi ro, dùng PREP làm rõ giả định & đề xuất bước thử nhỏ (pilot).',tipEn:'Acknowledge the stress point, clarify assumptions via PREP, propose a pilot.',kw:['giả định','dữ liệu','thử nghiệm','rủi ro','đo lường','assumption','data','pilot','test','risk']}
+  ];
+
+  const FRAMEWORKS = [
+    {id:'te',name:'Tactical Empathy',tag:'Hạ nhiệt nhanh',formula:'Gọi tên cảm xúc → Xác nhận → Hỏi mở',vi:'"Nghe có vẻ anh/chị đang rất áp lực vì mốc sáng mai. Điều gì làm mình lo nhất lúc này?"',en:'"It sounds like tomorrow’s deadline is weighing heavily. What worries you most right now?"'},
+    {id:'desc',name:'DESC',tag:'Đặt ranh giới',formula:'Mô tả → Cảm xúc → Đề nghị → Kết quả',vi:'"File trễ 2 ngày (D) làm em khó hoàn thành báo cáo (E). Mình chốt gửi trước 3h (S) để cả team kịp họp nhé (C)."',en:'"When the file slips (D), I lose review time (E). Can we lock 3 PM (S) so the meeting runs smoothly (C)?"'},
+    {id:'nvc',name:'NVC',tag:'Không đổ lỗi',formula:'Quan sát → Cảm xúc → Nhu cầu → Yêu cầu',vi:'"Khi em thấy mình tự lo việc nhà cả tuần, em khá mệt và cần được chia sẻ. Tối nay anh phụ rửa bát nhé?"',en:'"When chores pile up, I feel drained and need teamwork. Would you handle dinner dishes tonight?"'},
+    {id:'prep',name:'PREP',tag:'Lập luận rõ',formula:'Kết luận → Lý do → Ví dụ → Nhấn lại',vi:'"Em đề xuất tách đợt 1 (P) để kịp buổi demo (R), ví dụ phần cốt lõi trước (E). Như vậy khách vẫn yên tâm (P)."',en:'"Let’s ship Phase 1 first (P) to protect the demo (R), e.g., core dashboard (E), keeping client trust (P)."'},
+    {id:'star',name:'STAR',tag:'Bảo vệ giá trị',formula:'Tình huống → Nhiệm vụ → Hành động → Kết quả',vi:'"Quý rồi dự án trễ (S), em phụ trách tối ưu quy trình (T), rút 2 bước duyệt (A) và giảm 30% thời gian (R)."',en:'"Last quarter’s rollout lagged (S); I owned workflow fixes (T), cut 2 approvals (A), and saved 30% time (R)."'},
+    {id:'al',name:'Active Listening',tag:'Đọc vị sâu',formula:'Nghe → Phản chiếu → Hỏi sâu',vi:'"Ý anh là mình chưa yên tâm ở khâu kiểm thử phải không? Mình từng gặp lỗi nào tương tự ạ?"',en:'"So your main concern is QA coverage, right? Did something similar break before?"'}
+  ];
+
+  const PHRASES = [
+    {t:'Từ chối việc',vi:'"Em rất muốn hỗ trợ, nhưng nếu nhận thêm việc này thì phần X sẽ bị trễ. Anh muốn ưu tiên phần nào trước ạ?"',en:'"I can take this on, though it will push back Project X. Which priority comes first?"'},
+    {t:'Nhắc tiến độ',vi:'"Mình hỏi thăm tiến độ file chút để kịp ghép báo cáo chiều nay. Bạn có vướng chỗ nào mình phụ không?"',en:'"Quick check on the file for today’s deck—any blockers I can help clear?"'},
+    {t:'Không đồng ý',vi:'"Góc nhìn này rất hay. Để chắc ăn hơn, em xin bổ sung thêm 1 rủi ro nhỏ mình cần cân nhắc..."',en:'"I see that angle. One risk I’d like us to weigh before committing is..."'},
+    {t:'Xin lỗi chuyên nghiệp',vi:'"Cảm ơn anh đã báo sớm. Em nhận trách nhiệm phần này và sẽ gửi bản cập nhật lúc 15h."',en:'"Thanks for flagging this. I own the gap and will send an updated plan by 3 PM."'},
+    {t:'Góp ý khó',vi:'"Em đánh giá cao nỗ lực của bạn. Riêng phần số liệu hôm nay nếu rà thêm 1 lượt sẽ chắc chắn hơn."',en:'"I appreciate the effort here. Adding one more QA pass on the data will raise confidence."'},
+    {t:'Trả lời điểm yếu',vi:'"Trước đây em hay nhận việc ôm đồm. Giờ em luôn thống nhất ưu tiên và đặt mốc rà soát ngay từ đầu."',en:'"I used to overcommit; now I align on priorities and checkpoints upfront."'}
+  ];
+
+  const LADDER = [
+    {d:1,sc:'s20',timer:0,p:'defensive',lock:false,focus:'Mỉm cười chuyển chủ đề nhẹ nhàng.',task:'Đáp khéo 1 câu hỏi xã giao ngại trả lời.'},
+    {d:2,sc:'s5',timer:0,p:'defensive',lock:false,focus:'Dùng khung DESC nhắc việc không gây khó chịu.',task:'Nhắc nhẹ 1 đầu việc nhỏ kèm hỏi thăm.'},
+    {d:3,sc:'s19',timer:0,p:'defensive',lock:false,focus:'Nói thẳng chuyện tiền bạc nhưng vẫn ấm áp.',task:'Chốt 1 mốc ngày rõ ràng trong trao đổi.'},
+    {d:4,sc:'s1',timer:0,p:'defensive',lock:false,focus:'Đưa lựa chọn ưu tiên (trade-off) thay vì từ chối cộc.',task:'Hỏi "phần nào ưu tiên nhất?" khi nhận việc mới.'},
+    {d:5,sc:'s21',timer:0,p:'defensive',lock:false,focus:'Thẳng thắn về điểm yếu kèm bước cải thiện.',task:'Viết ra 1 điểm yếu thật + 1 cách bạn đang sửa.'},
+    {d:6,sc:'s7',timer:30,p:'defensive',lock:true,focus:'Bật đồng hồ 30s & khóa gợi ý lượt 1.',task:'Trong cuộc họp, bổ sung chi tiết phần việc của bạn.'},
+    {d:7,sc:'s10',timer:30,p:'defensive',lock:true,focus:'Giữ ranh giới phạm vi bằng câu ngắn, lịch sự.',task:'Nói rõ giới hạn cho 1 nhờ vả ngoài phạm vi.'},
+    {d:8,sc:'s6',timer:30,p:'dismissive',lock:true,focus:'Hỏi mở khi đối phương gạt bỏ ý kiến.',task:'Hỏi 1 câu "Điều gì làm bạn lo nhất?" trong tuần.'},
+    {d:9,sc:'s4',timer:20,p:'defensive',lock:true,focus:'Báo tin xấu sớm kèm phương án A / B.',task:'Chủ động báo 1 rủi ro nhỏ kèm cách xử lý.'},
+    {d:10,sc:'s13',timer:20,p:'dismissive',lock:true,focus:'Góp ý tập trung vào tác động, không chỉ trích người.',task:'Khen 1 điểm cụ thể trước khi góp ý.'},
+    {d:11,sc:'s2',timer:20,p:'dismissive',lock:true,focus:'Đàm phán giá trị với đồng hồ 20s.',task:'Ghi ra 3 thành tích đo lường được của bản thân.'},
+    {d:12,sc:'s11',timer:20,p:'escalating',lock:true,focus:'Không hạ giá suông — đổi điều kiện tương xứng.',task:'Đề xuất 1 điều kiện đổi lại khi ai đó ép bạn.'},
+    {d:13,sc:'s3',timer:15,p:'escalating',lock:true,focus:'Giữ bình tĩnh trong 15s khi bị đổ lỗi.',task:'Hít thở 3 giây trước khi trả lời câu nói gắt.'},
+    {d:14,sc:'s9',timer:15,p:'random',lock:true,focus:'Boss Challenge: hạ nhiệt khách VIP không gợi ý.',task:'Tổng kết mức hạ lo âu sau 14 ngày Pilot.'}
+  ];
+
+  /* ================== CLEAN PILOT STATE (NO FAKE DATA) ================== */
+  const defaultState = {
+    theme:'light', lang:'bi', simLangPref:'vi',
+    apiKeyStorage:'session', apiModel:'gemini-3-flash-preview',
+    onboarded:false, pilotId:'', cohort:'', pilotStartDate:null,
+    streak:0, lastActiveDate:null, confMode:false, ladderLangMode:'pref',
+    completedSc:[], sessions:[], missions:[],
+    ladderDone:[], ladderNotes:{}, customSc:[]
+  };
+
+  let store = loadStore();
+  let apiKeyMem = readApiKey();
+  let activeCat = 'all';
+  let activeRoleFilter = 'all';
+  let activeTab = 'scenarios';
+  let confirmCallback = null;
+  let pendingMissionSuggestion = '';
+
+  let sim = {
+    sc: SCENARIOS[0], trust:35, tension:60, unlocked:false, ended:false,
+    turns:[], historyPts:[{t:35,x:60}], persona:'defensive',
+    timerSec:0, timerLeft:0, timerStarted:false, timerId:null,
+    simLang:'vi', hintsUsed:0, totalTurns:0, hitTrapCount:0,
+    usedHintThisTurn:false, isSending:false, showBrief:false,
+    selectedDay:1, lastDebrief:null
+  };
+
+  /* ================== HELPERS ================== */
+  function dateKey(ts){
+    const d = ts ? new Date(ts) : new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth()+1).padStart(2,'0');
+    const day = String(d.getDate()).padStart(2,'0');
+    return `${y}-${m}-${day}`;
+  }
+  function dayDiff(k1, k2){
+    const a = new Date(k1 + 'T00:00:00');
+    const b = new Date(k2 + 'T00:00:00');
+    return Math.round((b - a) / 86400000);
+  }
+  function loadStore(){
+    try{
+      const raw = localStorage.getItem(STORE_KEY);
+      if(!raw) return JSON.parse(JSON.stringify(defaultState));
+      const parsed = JSON.parse(raw);
+      return Object.assign(JSON.parse(JSON.stringify(defaultState)), parsed);
+    }catch(e){ return JSON.parse(JSON.stringify(defaultState)); }
+  }
+  function saveStore(){
+    try{ localStorage.setItem(STORE_KEY, JSON.stringify(store)); }catch(e){}
+  }
+  function readApiKey(){
+    try{
+      return sessionStorage.getItem(KEY_SESSION) || localStorage.getItem(KEY_LOCAL) || '';
+    }catch(e){ return ''; }
+  }
+  function writeApiKey(key, mode){
+    apiKeyMem = key;
+    store.apiKeyStorage = mode;
+    try{
+      sessionStorage.removeItem(KEY_SESSION);
+      localStorage.removeItem(KEY_LOCAL);
+      if(key){
+        if(mode === 'local') localStorage.setItem(KEY_LOCAL, key);
+        else sessionStorage.setItem(KEY_SESSION, key);
+      }
+    }catch(e){}
+    saveStore();
+  }
+  function currentStreak(){
+    if(!store.lastActiveDate || !store.streak) return 0;
+    const diff = dayDiff(store.lastActiveDate, dateKey());
+    return diff <= 1 ? store.streak : 0;
+  }
+  function touchStreak(){
+    const today = dateKey();
+    if(store.lastActiveDate === today) return;
+    if(store.lastActiveDate && dayDiff(store.lastActiveDate, today) === 1){
+      store.streak = (store.streak || 0) + 1;
+    } else {
+      store.streak = 1;
+    }
+    store.lastActiveDate = today;
+    saveStore();
+  }
+  function esc(s){
+    return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  }
+  function allScenarios(){ return [...store.customSc, ...SCENARIOS]; }
+  function toast(msg){
+    const el = document.getElementById('toast');
+    el.textContent = msg; el.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(()=>el.classList.remove('show'), 2900);
+  }
+  function openModal(id){ document.getElementById(id).classList.add('open'); }
+  function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+  function showConfirm(title, body, okText, onOk){
+    document.getElementById('cf-title').textContent = title;
+    document.getElementById('cf-body').textContent = body;
+    document.getElementById('cf-ok').textContent = okText || 'Xác nhận';
+    confirmCallback = onOk;
+    openModal('modal-confirm');
+  }
+  document.getElementById('cf-ok').addEventListener('click', ()=>{
+    closeModal('modal-confirm');
+    if(typeof confirmCallback === 'function'){
+      const fn = confirmCallback; confirmCallback = null; fn();
+    }
+  });
+  document.addEventListener('click', e => {
+    const closeBtn = e.target.closest('[data-close]');
+    if(closeBtn) closeModal(closeBtn.dataset.close);
+    if(e.target.classList.contains('modal-bg') && e.target.id !== 'modal-onboarding'){
+      e.target.classList.remove('open');
+    }
+  });
+
+  function applyTheme(){
+    document.documentElement.setAttribute('data-theme', store.theme);
+    document.getElementById('btn-theme').textContent = store.theme === 'dark' ? '☀️' : '🌙';
+  }
+  function t(key){
+    const row = I18N[key];
+    if(!row) return key;
+    if(store.lang === 'en') return row.en;
+    return row.vi;
+  }
+  function applyI18n(){
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      el.textContent = t(el.dataset.i18n);
+    });
+    document.getElementById('btn-lang').textContent = store.lang === 'bi' ? 'VI-EN' : store.lang.toUpperCase();
+    document.getElementById('chat-input').placeholder = sim.simLang === 'en'
+      ? 'Type your reply or tap mic to speak aloud...'
+      : 'Nhập câu phản hồi của bạn hoặc nhấn micro để nói thành tiếng...';
+  }
+  function scText(sc, k, inline){
+    const vi = sc[k+'Vi'] || sc[k+'En'] || '';
+    const en = sc[k+'En'] || vi;
+    if(store.lang === 'en') return esc(en);
+    if(store.lang === 'vi' || vi === en) return esc(vi);
+    if(inline) return `${esc(vi)} <span class="sub-en">${esc(en)}</span>`;
+    return `${esc(vi)} (${esc(en)})`;
+  }
+  function nowTime(){
+    const d = new Date();
+    return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+  }
+  function clamp(v, lo, hi){
+    const n = Number(v);
+    if(!Number.isFinite(n)) return 0;
+    return Math.max(lo, Math.min(hi, Math.round(n)));
+  }
+
+  /* ================== NAVIGATION ================== */
+  function switchTab(tab){
+    if(activeTab === 'simulator' && tab !== 'simulator'){
+      pauseTimer();
+      stopMic();
+    }
+    activeTab = tab;
+    document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-'+tab));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    if(tab === 'scenarios') renderDashboard();
+    if(tab === 'ladder') renderLadder();
+    if(tab === 'missions') renderMissions();
+    if(tab === 'playbook') renderPlaybook();
+    if(tab === 'pilot') renderPilotHub();
+    if(tab === 'simulator' && sim.timerStarted && !sim.ended && !sim.isSending) resumeTimerTick();
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', ()=>switchTab(b.dataset.tab)));
+
+  /* ================== ONBOARDING & SETTINGS ================== */
+  function openOnboarding(isEdit){
+    document.getElementById('ob-id').value = store.pilotId || ('CC-' + Math.floor(1000 + Math.random()*8999));
+    document.getElementById('ob-cohort').value = store.cohort || 'mgr';
+    document.getElementById('ob-lang').value = store.simLangPref || 'vi';
+    document.getElementById('btn-ob-start').textContent = isEdit ? 'Lưu thay đổi' : 'Bắt đầu 14 ngày Pilot →';
+    openModal('modal-onboarding');
+  }
+  document.getElementById('btn-ob-start').addEventListener('click', ()=>{
+    if(!document.getElementById('ob-agree').checked){
+      toast('Vui lòng tick xác nhận lưu ý bảo mật & phi lâm sàng'); return;
+    }
+    store.pilotId = (document.getElementById('ob-id').value.trim() || ('CC-' + Math.floor(1000 + Math.random()*8999))).slice(0,24);
+    store.cohort = document.getElementById('ob-cohort').value;
+    store.simLangPref = document.getElementById('ob-lang').value;
+    if(!store.pilotStartDate) store.pilotStartDate = dateKey();
+    store.onboarded = true;
+    if(activeRoleFilter === 'all' && COHORTS[store.cohort] && store.cohort !== 'other'){
+      activeRoleFilter = store.cohort;
+    }
+    sim.simLang = store.simLangPref;
+    document.getElementById('sel-sim-lang').value = sim.simLang;
+    saveStore(); closeModal('modal-onboarding');
+    applyI18n(); renderDashboard(); renderSim(); renderPilotHub();
+    toast(`Chào ${store.pilotId}! Hành trình Pilot 14 ngày đã sẵn sàng.`);
+  });
+  document.getElementById('btn-edit-profile').addEventListener('click', ()=>openOnboarding(true));
+
+  document.getElementById('btn-theme').addEventListener('click', ()=>{
+    store.theme = store.theme === 'dark' ? 'light' : 'dark';
+    applyTheme(); saveStore();
+  });
+  document.getElementById('btn-lang').addEventListener('click', ()=>{
+    store.lang = store.lang === 'bi' ? 'vi' : (store.lang === 'vi' ? 'en' : 'bi');
+    applyI18n(); renderDashboard(); renderSim(); renderPlaybook(); renderLadder(); renderPilotHub();
+    saveStore();
+    toast('Ngôn ngữ giao diện: ' + store.lang.toUpperCase());
+  });
+  document.getElementById('btn-settings').addEventListener('click', ()=>{
+    document.getElementById('inp-api-key').value = apiKeyMem;
+    document.getElementById('sel-key-storage').value = store.apiKeyStorage || 'session';
+    document.getElementById('inp-api-model').value = store.apiModel || 'gemini-3-flash-preview';
+    openModal('modal-settings');
+  });
+  document.getElementById('btn-save-key').addEventListener('click', ()=>{
+    const k = document.getElementById('inp-api-key').value.trim();
+    const mode = document.getElementById('sel-key-storage').value;
+    store.apiModel = document.getElementById('inp-api-model').value.trim() || 'gemini-3-flash-preview';
+    writeApiKey(k, mode);
+    closeModal('modal-settings'); updateModeBadge();
+    toast(k ? `Đã lưu API Key (${mode==='local'?'trình duyệt':'phiên này'})` : 'Đã chuyển về Demo thông minh');
+  });
+  document.getElementById('btn-reset-data').addEventListener('click', ()=>{
+    showConfirm(
+      'Xóa toàn bộ dữ liệu Pilot?',
+      'Mọi phiên luyện tập, nhiệm vụ đời thật, ghi chú và tình huống tự tạo sẽ bị xóa vĩnh viễn khỏi trình duyệt này. Hãy tải JSON sao lưu trước nếu cần giữ lại.',
+      'Xóa sạch dữ liệu',
+      ()=>{
+        try{ localStorage.removeItem(STORE_KEY); localStorage.removeItem(KEY_LOCAL); sessionStorage.removeItem(KEY_SESSION); }catch(e){}
+        store = JSON.parse(JSON.stringify(defaultState));
+        apiKeyMem = ''; activeRoleFilter = 'all'; activeCat = 'all';
+        applyTheme(); applyI18n(); closeModal('modal-settings');
+        renderDashboard(); renderLadder(); renderMissions(); renderPilotHub();
+        launchScenario(SCENARIOS[0].id, { noSwitch:true });
+        toast('Đã xóa sạch dữ liệu. Sẵn sàng bắt đầu lại.');
+        openOnboarding(false);
+      }
+    );
+  });
+
+  /* ================== CUSTOM SCENARIOS ================== */
+  document.getElementById('btn-open-custom').addEventListener('click', ()=>openModal('modal-custom'));
+  document.getElementById('btn-create-custom').addEventListener('click', ()=>{
+    const title = document.getElementById('c-title').value.trim();
+    const op = document.getElementById('c-opener').value.trim();
+    if(!title || !op){ toast('Vui lòng nhập tên tình huống và câu mở đầu'); return; }
+    const cat = document.getElementById('c-cat').value;
+    const diff = clamp(document.getElementById('c-diff').value, 1, 3);
+    const trap = document.getElementById('c-trap').value.trim() || 'Phản ứng nóng nảy, đổ lỗi hoặc né tránh vấn đề.';
+    const tip = document.getElementById('c-tip').value.trim() || 'Xác nhận cảm xúc & đặt câu hỏi mở trước khi đề xuất giải pháp.';
+    const hidden = document.getElementById('c-hidden').value.trim() || 'Đối phương đang chịu áp lực ngầm phía sau.';
+    const role = document.getElementById('c-role').value.trim() || 'Đối phương';
+    const sc = {
+      id:'cust_'+Date.now(), custom:true, cat, diff,
+      roles: COHORTS[store.cohort] ? [store.cohort] : [],
+      titleVi:title, titleEn:title, roleVi:role, roleEn:role,
+      goalVi:'Xử lý khéo & mở khóa nút thắt', goalEn:'Handle calmly & unlock pain point',
+      hookVi:op, hookEn:op, hiddenVi:hidden, hiddenEn:hidden,
+      trapVi:trap, trapEn:trap, trapKw:['đổ lỗi','vô lý','tại anh','tại bạn','không bao giờ'],
+      openerVi:op, openerEn:op, tipVi:tip, tipEn:tip,
+      kw:['áp lực','hiểu','hỗ trợ','ưu tiên','giải pháp','mục tiêu','phương án','rủi ro']
+    };
+    store.customSc.unshift(sc); saveStore();
+    ['c-title','c-role','c-opener','c-hidden','c-trap','c-tip'].forEach(id=>document.getElementById(id).value='');
+    closeModal('modal-custom');
+    launchScenario(sc.id);
+  });
+
+  /* ================== METRICS HELPERS ================== */
+  function avgSelfReliance(){
+    if(!store.sessions.length) return null;
+    return Math.round(store.sessions.reduce((a,b)=>a+(b.sr??100),0)/store.sessions.length);
+  }
+  function ratedDoneMissions(){
+    return store.missions.filter(m => m.done && m.pred != null && m.act != null);
+  }
+  function avgAnxStats(){
+    const list = ratedDoneMissions();
+    if(!list.length) return null;
+    const avgP = list.reduce((a,m)=>a+Number(m.pred),0)/list.length;
+    const avgA = list.reduce((a,m)=>a+Number(m.act),0)/list.length;
+    return { count:list.length, avgP, avgA, drop: avgP - avgA };
+  }
+  function pilotMetrics(){
+    const start = store.pilotStartDate || dateKey();
+    const today = dateKey();
+    const dayNum = Math.max(1, dayDiff(start, today) + 1);
+    let w1 = 0, w2 = 0, aiCount = 0, demoCount = 0, trapFree = 0;
+    store.sessions.forEach(s => {
+      const dk = s.dateKey || dateKey(s.ts);
+      const off = dayDiff(start, dk);
+      if(off >= 0 && off < 7) w1++;
+      else if(off >= 7 && off < 14) w2++;
+      if(s.mode === 'ai') aiCount++; else demoCount++;
+      if(!s.trapHit) trapFree++;
+    });
+    const missionsDone = store.missions.filter(m => m.done).length;
+    const anx = avgAnxStats();
+    const sr = avgSelfReliance();
+    const trapAvoidPct = store.sessions.length ? Math.round((trapFree / store.sessions.length)*100) : null;
+    return { start, dayNum, w1, w2, missionsDone, aiCount, demoCount, anx, sr, trapAvoidPct };
+  }
+
+  /* ================== TAB 1: DASHBOARD ================== */
+  function renderDashboard(){
+    const pm = pilotMetrics();
+    const strip = document.getElementById('pilot-welcome-strip');
+    if(store.onboarded){
+      const coh = COHORTS[store.cohort] || COHORTS.other;
+      strip.classList.remove('hidden');
+      strip.innerHTML = `<span>${coh.icon} <b>${esc(store.pilotId)}</b> (${esc(coh.vi)}) · Pilot Ngày <b>${Math.min(14,pm.dayNum)}/14</b> · Tuần 1: <b>${pm.w1}/3</b> phiên · Tuần 2: <b>${pm.w2}/3</b> phiên · Nhiệm vụ đời thật: <b>${pm.missionsDone}/1</b></span>
+        <button class="btn btn-soft btn-sm" id="btn-go-pilot">Mở báo cáo Pilot →</button>`;
+      document.getElementById('btn-go-pilot').addEventListener('click', ()=>switchTab('pilot'));
+    } else strip.classList.add('hidden');
+
+    const total = allScenarios().length;
+    const done = store.completedSc.length;
+    const pct = total ? Math.min(100, Math.round((done/total)*100)) : 0;
+    const dash = 100.5 - (100.5 * pct / 100);
+    const anxText = pm.anx ? (pm.anx.drop >= 0 ? `-${pm.anx.drop.toFixed(1)}` : `+${Math.abs(pm.anx.drop).toFixed(1)}`) : '—';
+    const srText = pm.sr !== null ? pm.sr + '%' : '—';
+    document.getElementById('kpi-strip').innerHTML = `
+      <div class="kpi"><div class="kpi-icon" style="background:var(--amber-soft);color:var(--amber)">🔥</div><div><div class="kpi-val">${currentStreak()}</div><div class="kpi-lbl">${store.lang==='en'?'Real Streak (days)':'Chuỗi ngày thực'}</div></div></div>
+      <div class="kpi"><div class="kpi-icon" style="background:var(--teal-soft);color:var(--teal)">🛡️</div><div><div class="kpi-val">${srText}</div><div class="kpi-lbl">${store.lang==='en'?'Self-Reliance':'Tự chủ TB'}</div></div></div>
+      <div class="kpi"><div class="kpi-icon" style="background:var(--emerald-soft);color:var(--emerald)">📉</div><div><div class="kpi-val">${anxText}</div><div class="kpi-lbl">${store.lang==='en'?'Anxiety Drop':'Hạ lo âu đời thật'}</div></div></div>
+      <div class="kpi">
+        <svg width="42" height="42" style="transform:rotate(-90deg);flex-shrink:0"><circle cx="21" cy="21" r="16" stroke="var(--border)" stroke-width="5" fill="none"/><circle cx="21" cy="21" r="16" stroke="var(--indigo)" stroke-width="5" fill="none" stroke-dasharray="100.5" stroke-dashoffset="${dash}" stroke-linecap="round"/></svg>
+        <div><div class="kpi-val">${done}/${total}</div><div class="kpi-lbl">${store.lang==='en'?'Scenarios Won':'Đã vượt qua'}</div></div>
+      </div>`;
+
+    document.getElementById('cat-pills').innerHTML = CATS.map(c =>
+      `<button class="cat-pill ${activeCat===c.id?'active':''}" data-cat="${c.id}">${c.icon} ${esc(store.lang==='en'?c.en:c.vi)}</button>`
+    ).join('');
+    document.querySelectorAll('.cat-pill').forEach(b => b.addEventListener('click', ()=>{ activeCat = b.dataset.cat; renderDashboard(); }));
+
+    const rFilters = [
+      {id:'all', lbl:'Tất cả nhóm'},
+      {id:'mgr', lbl:'🧭 Quản lý mới'},
+      {id:'sales', lbl:'💼 Sales'},
+      {id:'cs', lbl:'🎧 CSKH'},
+      {id:'interview', lbl:'🎯 Phỏng vấn'}
+    ];
+    document.getElementById('role-pills').innerHTML = rFilters.map(r =>
+      `<button class="role-chip ${activeRoleFilter===r.id?'active':''}" data-rf="${r.id}">${r.lbl}</button>`
+    ).join('');
+    document.querySelectorAll('.role-chip').forEach(b => b.addEventListener('click', ()=>{ activeRoleFilter = b.dataset.rf; renderDashboard(); }));
+
+    document.getElementById('global-conf-toggle').checked = store.confMode;
+    document.getElementById('global-conf-toggle').onchange = e => { store.confMode = e.target.checked; saveStore(); };
+
+    const list = allScenarios().filter(s => {
+      const catOk = activeCat === 'all' || s.cat === activeCat;
+      const roleOk = activeRoleFilter === 'all' || (s.roles || []).includes(activeRoleFilter);
+      return catOk && roleOk;
+    });
+    const grid = document.getElementById('sc-grid');
+    if(!list.length){
+      grid.innerHTML = `<div class="card empty-state" style="grid-column:1/-1"><h3>Không có kịch bản khớp bộ lọc</h3><p>Thử chọn "Tất cả" hoặc tự tạo tình huống riêng của bạn.</p></div>`;
+      return;
+    }
+    grid.innerHTML = list.map(s => {
+      const cat = CATS.find(c=>c.id===s.cat) || CATS[0];
+      const isDone = store.completedSc.includes(s.id);
+      const dots = [1,2,3].map(i=>`<span class="dot ${i<=s.diff?(s.diff===3?'hard':'on'):''}"></span>`).join('');
+      const delBtn = s.custom ? `<button class="msg-act" data-del-sc="${esc(s.id)}" title="Xóa tình huống tự tạo">🗑️</button>` : '';
+      return `
+        <article class="sc-card ${isDone?'done':''}">
+          <div class="between">
+            <span class="pill pill-indigo">${cat.icon} ${esc(store.lang==='en'?cat.en:cat.vi)}</span>
+            <div class="row">${delBtn}<span class="dots" title="Độ khó ${s.diff}/3">${dots}</span></div>
+          </div>
+          <div class="sc-title">${scText(s,'title',true)}</div>
+          <div class="sc-hook">${esc(store.lang==='en'?s.hookEn:s.hookVi)}</div>
+          <div class="between" style="margin-top:auto;padding-top:6px">
+            <span class="pill ${isDone?'pill-emerald':'pill-teal'}">${isDone?'✓ Đã thắng':'🎯 '+esc(store.lang==='en'?s.goalEn:s.goalVi)}</span>
+            <button class="btn btn-primary btn-sm" data-launch="${esc(s.id)}">${store.lang==='en'?'Practice →':'Luyện →'}</button>
+          </div>
+        </article>`;
+    }).join('');
+  }
+
+  document.getElementById('sc-grid').addEventListener('click', e => {
+    const l = e.target.closest('[data-launch]');
+    if(l){ launchScenario(l.dataset.launch); return; }
+    const d = e.target.closest('[data-del-sc]');
+    if(d){
+      const id = d.dataset.delSc;
+      showConfirm('Xóa tình huống tự tạo?', 'Tình huống này sẽ bị gỡ khỏi danh sách.', 'Xóa', ()=>{
+        store.customSc = store.customSc.filter(x=>x.id!==id);
+        saveStore(); renderDashboard(); toast('Đã xóa tình huống');
+      });
+    }
+  });
+
+  /* ================== TAB 2: SIMULATOR ================== */
+  function updateModeBadge(){
+    const b = document.getElementById('sim-mode-badge');
+    if(apiKeyMem){
+      b.textContent = '✨ Gemini AI';
+      b.className = 'pill pill-emerald';
+    } else {
+      b.textContent = '⚡ Demo thông minh';
+      b.className = 'pill pill-indigo';
+    }
+  }
+  function renderAvatar(){
+    let mood = 'neutral', mouth = 'M26 47 Q35 44 44 47', brow = 'M20 24h10M40 24h10';
+    if(sim.tension >= 72){
+      mood = 'angry'; brow = 'M20 22l10 4M50 22l-10 4'; mouth = 'M25 50 Q35 42 45 50';
+    } else if(sim.trust >= 65){
+      mood = 'happy'; brow = 'M20 23 Q25 20 30 23M40 23 Q45 20 50 23'; mouth = 'M24 44 Q35 55 46 44';
+    }
+    const col = mood==='angry'?'#ef4444':(mood==='happy'?'#10b981':'#4f46e5');
+    document.getElementById('sim-avatar').innerHTML = `
+      <svg width="60" height="60" viewBox="0 0 70 70" aria-hidden="true">
+        <circle cx="35" cy="35" r="28" fill="#fff" stroke="${col}" stroke-width="3"/>
+        <path d="${brow}" stroke="#334155" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+        <circle cx="25" cy="31" r="3" fill="#0f172a"/><circle cx="45" cy="31" r="3" fill="#0f172a"/>
+        <path d="${mouth}" stroke="${col}" stroke-width="3" stroke-linecap="round" fill="none"/>
+      </svg>`;
+  }
+  function makeSnap(){
+    return {
+      trust: sim.trust, tension: sim.tension, unlocked: sim.unlocked,
+      hintsUsed: sim.hintsUsed, totalTurns: sim.totalTurns,
+      hitTrapCount: sim.hitTrapCount, historyLen: sim.historyPts.length
+    };
+  }
+  function launchScenario(id, preset){
+    const sc = allScenarios().find(x=>x.id===id) || SCENARIOS[0];
+    pauseTimer(); stopMic();
+    const chosenLang = preset?.lang || store.simLangPref || document.getElementById('sel-sim-lang').value || 'vi';
+    const rawPersona = preset?.p || (store.confMode ? 'random' : document.getElementById('sel-persona').value);
+    const resolvedPersona = rawPersona === 'random'
+      ? ['defensive','dismissive','escalating'][Math.floor(Math.random()*3)]
+      : rawPersona;
+    const tSec = preset?.timer ?? Number(document.getElementById('sel-timer').value);
+    sim = {
+      sc, trust:35, tension:60, unlocked:false, ended:false,
+      turns:[{role:'ai', text: chosenLang==='en' ? sc.openerEn : sc.openerVi, time:nowTime(), dTrust:0, dTension:0}],
+      historyPts:[{t:35,x:60}],
+      persona: resolvedPersona,
+      timerSec: tSec, timerLeft: tSec, timerStarted: false, timerId: null,
+      simLang: chosenLang, hintsUsed:0, totalTurns:0, hitTrapCount:0,
+      usedHintThisTurn:false, isSending:false, showBrief:false,
+      selectedDay: sim.selectedDay, lastDebrief:null
+    };
+    document.getElementById('sel-persona').value = rawPersona;
+    document.getElementById('sel-timer').value = String(tSec);
+    document.getElementById('sel-sim-lang').value = chosenLang;
+    document.getElementById('sim-conf-toggle').checked = preset?.lock ?? store.confMode;
+    document.getElementById('debrief-panel').classList.add('hidden');
+    document.getElementById('hint-box').classList.add('hidden');
+    applyI18n();
+    if(!preset?.noSwitch) switchTab('simulator');
+    renderSim();
+    updateTimerUI();
+  }
+
+  function renderSim(){
+    updateModeBadge();
+    document.getElementById('sim-title').textContent = store.lang==='en' ? sim.sc.titleEn : sim.sc.titleVi;
+    const roleTxt = sim.simLang==='en' ? (sim.sc.roleEn||sim.sc.roleVi) : (sim.sc.roleVi||sim.sc.roleEn);
+    const goalTxt = sim.simLang==='en' ? sim.sc.goalEn : sim.sc.goalVi;
+    document.getElementById('sim-role').textContent = `${roleTxt} · 🎯 ${goalTxt}`;
+    document.getElementById('trust-val').textContent = sim.trust + '%';
+    document.getElementById('trust-bar').style.width = sim.trust + '%';
+    document.getElementById('tension-val').textContent = sim.tension + '%';
+    document.getElementById('tension-bar').style.width = sim.tension + '%';
+
+    const hb = document.getElementById('sim-hidden-badge');
+    const hidTxt = sim.simLang==='en' ? sim.sc.hiddenEn : sim.sc.hiddenVi;
+    hb.textContent = sim.unlocked ? '🔓 ' + hidTxt : '🔒 Nút thắt ẩn';
+    hb.className = 'pill ' + (sim.unlocked ? 'pill-emerald' : 'pill-amber');
+
+    const tb = document.getElementById('sim-trap-badge');
+    tb.classList.toggle('hidden', sim.hitTrapCount === 0);
+    if(sim.hitTrapCount > 0) tb.textContent = `⚠️ Dính bẫy (${sim.hitTrapCount})`;
+    renderAvatar();
+
+    const confLock = document.getElementById('sim-conf-toggle').checked;
+    const lockL1 = confLock && sim.totalTurns === 0;
+    const hBtn = document.getElementById('btn-hint');
+    hBtn.disabled = lockL1 || sim.ended || sim.isSending;
+    hBtn.textContent = lockL1 ? '🔒 Khóa L1' : '💡 Gợi ý';
+
+    document.getElementById('btn-send').disabled = sim.ended || sim.isSending;
+    document.getElementById('btn-debrief').disabled = sim.ended || sim.isSending || sim.totalTurns === 0;
+    document.getElementById('chat-input').disabled = sim.ended || sim.isSending;
+    document.getElementById('btn-mic').disabled = sim.ended || sim.isSending;
+
+    const briefBox = document.getElementById('sim-brief-box');
+    briefBox.classList.toggle('hidden', !sim.showBrief);
+    if(sim.showBrief){
+      const hideTrapSpoiler = confLock && sim.totalTurns === 0 && sim.hitTrapCount === 0 && !sim.ended;
+      const trapStr = hideTrapSpoiler
+        ? '<i>(Đang ẩn ở lượt 1 vì bật Tự tin thực chiến — tự trải nghiệm trước nhé!)</i>'
+        : esc(sim.simLang==='en' ? sim.sc.trapEn : sim.sc.trapVi);
+      briefBox.innerHTML = `
+        <div><b>📌 Bối cảnh:</b> ${esc(sim.simLang==='en'?sim.sc.hookEn:sim.sc.hookVi)}</div>
+        <div><b>⚠️ Bẫy phản ứng cần tránh:</b> ${trapStr}</div>`;
+    }
+
+    const sr = sim.totalTurns ? Math.round(((sim.totalTurns - sim.hintsUsed)/sim.totalTurns)*100) : 100;
+    document.getElementById('sim-self-pill').textContent = 'Tự chủ ' + sr + '%';
+
+    const showTimerBanner = sim.timerSec > 0 && !sim.timerStarted && !sim.ended && !sim.isSending;
+    document.getElementById('timer-banner').classList.toggle('hidden', !showTimerBanner);
+    document.getElementById('btn-timer-start').classList.toggle('hidden', !showTimerBanner);
+
+    const log = document.getElementById('chat-log');
+    log.innerHTML = sim.turns.map((m, idx) => {
+      const tags = [];
+      if(m.dTrust) tags.push(`<span class="pill ${m.dTrust>0?'pill-emerald':'pill-rose'}">${m.dTrust>0?'+':''}${m.dTrust} Trust</span>`);
+      if(m.dTension) tags.push(`<span class="pill ${m.dTension<0?'pill-teal':'pill-amber'}">${m.dTension>0?'+':''}${m.dTension} Tension</span>`);
+      if(m.hitTrap) tags.push(`<span class="pill pill-rose">⚠️ Dính bẫy</span>`);
+      if(m.pivot && !m.hitTrap) tags.push(`<span class="pill pill-indigo">⚡ Bước ngoặt</span>`);
+      const act = m.role==='ai'
+        ? `<button class="msg-act" data-tts="${idx}">🔊 Nghe</button>`
+        : `<button class="msg-act" data-rewind="${idx}" ${sim.isSending?'disabled':''}>↺ Tua lại nhánh này</button>`;
+      return `<div class="msg ${m.role}"><div class="bubble">${esc(m.text)}</div><div class="msg-meta"><span>${esc(m.time)}</span>${tags.join('')}${act}</div></div>`;
+    }).join('');
+    if(sim.isSending){
+      log.innerHTML += `<div class="msg ai"><div class="bubble"><span class="typing-dots"><span></span><span></span><span></span></span></div></div>`;
+    }
+    log.scrollTop = log.scrollHeight;
+  }
+
+  document.getElementById('chat-log').addEventListener('click', e => {
+    const rw = e.target.closest('[data-rewind]');
+    if(rw){ rewindTo(Number(rw.dataset.rewind)); return; }
+    const ts = e.target.closest('[data-tts]');
+    if(ts){ speakTurn(Number(ts.dataset.tts)); }
+  });
+
+  function rewindTo(idx){
+    if(sim.isSending) return;
+    const target = sim.turns[idx];
+    if(!target || !target.snap){
+      toast('Không tìm thấy mốc trạng thái để tua lại'); return;
+    }
+    pauseTimer();
+    const s = target.snap;
+    sim.trust = s.trust;
+    sim.tension = s.tension;
+    sim.unlocked = s.unlocked;
+    sim.hintsUsed = s.hintsUsed;
+    sim.totalTurns = s.totalTurns;
+    sim.hitTrapCount = s.hitTrapCount;
+    sim.historyPts = sim.historyPts.slice(0, s.historyLen);
+    sim.turns = sim.turns.slice(0, idx);
+    sim.ended = false;
+    sim.usedHintThisTurn = false;
+    sim.timerStarted = false;
+    sim.timerLeft = sim.timerSec;
+    document.getElementById('debrief-panel').classList.add('hidden');
+    document.getElementById('hint-box').classList.add('hidden');
+    renderSim(); updateTimerUI();
+    toast('Đã khôi phục nguyên trạng trước lượt đó — thử chiến thuật khác!');
+  }
+
+  function speakTurn(idx){
+    if(!('speechSynthesis' in window)){ toast('Trình duyệt không hỗ trợ đọc giọng nói'); return; }
+    const m = sim.turns[idx]; if(!m) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(m.text);
+    u.lang = sim.simLang==='en' ? 'en-US' : 'vi-VN';
+    u.rate = 0.96;
+    window.speechSynthesis.speak(u);
+  }
+
+  /* Timer (Fair Arm -> Start on Action) */
+  function pauseTimer(){
+    if(sim.timerId){ clearInterval(sim.timerId); sim.timerId = null; }
+  }
+  function updateTimerUI(){
+    const arc = document.getElementById('timer-arc');
+    const num = document.getElementById('timer-num');
+    if(!sim.timerSec || sim.ended){
+      num.textContent = '∞'; arc.style.strokeDashoffset = '0'; arc.style.stroke = 'var(--indigo)'; return;
+    }
+    const left = sim.timerStarted ? sim.timerLeft : sim.timerSec;
+    num.textContent = left + 's';
+    arc.style.strokeDashoffset = String(150.8 * (1 - left / sim.timerSec));
+    arc.style.stroke = (sim.timerStarted && left <= 5) ? 'var(--rose)' : 'var(--indigo)';
+  }
+  function armTimer(){
+    pauseTimer();
+    sim.timerStarted = false;
+    sim.timerLeft = sim.timerSec;
+    updateTimerUI();
+    renderSim();
+  }
+  function startTimerNow(){
+    if(!sim.timerSec || sim.ended || sim.isSending) return;
+    sim.timerStarted = true;
+    sim.timerLeft = sim.timerSec;
+    document.getElementById('timer-banner').classList.add('hidden');
+    document.getElementById('btn-timer-start').classList.add('hidden');
+    resumeTimerTick();
+  }
+  function resumeTimerTick(){
+    pauseTimer();
+    if(!sim.timerSec || !sim.timerStarted || sim.ended || sim.isSending) return;
+    updateTimerUI();
+    sim.timerId = setInterval(()=>{
+      sim.timerLeft--;
+      if(sim.timerLeft <= 0){
+        pauseTimer();
+        sim.timerStarted = false;
+        const trapDelta = 8;
+        sim.trust = clamp(sim.trust - 4, 0, 100);
+        sim.tension = clamp(sim.tension + trapDelta, 0, 100);
+        sim.historyPts.push({t:sim.trust, x:sim.tension});
+        sim.turns.push({
+          role:'ai',
+          text: sim.simLang==='en'
+            ? 'Time is ticking—I need a direct answer right now.'
+            : 'Hết thời gian suy nghĩ rồi, tôi cần một câu trả lời rõ ràng ngay lúc này.',
+          time:nowTime(), dTrust:-4, dTension:trapDelta, pivot:true, snap:null
+        });
+        if(sim.tension >= 92){
+          renderSim(); finishSim('loss');
+        } else {
+          sim.timerLeft = sim.timerSec;
+          renderSim(); updateTimerUI();
+          toast('Hết giờ phản xạ! Đối phương tăng áp lực (+8 Tension).');
+        }
+      } else {
+        updateTimerUI();
+      }
+    }, 1000);
+  }
+  document.getElementById('btn-timer-start').addEventListener('click', startTimerNow);
+  document.getElementById('btn-banner-start').addEventListener('click', startTimerNow);
+  document.getElementById('chat-input').addEventListener('input', ()=>{
+    if(sim.timerSec > 0 && !sim.timerStarted && !sim.ended && !sim.isSending) startTimerNow();
+  });
+
+  document.getElementById('sel-timer').addEventListener('change', e=>{
+    sim.timerSec = Number(e.target.value);
+    armTimer();
+  });
+  document.getElementById('sel-persona').addEventListener('change', e=>{
+    sim.persona = e.target.value==='random'
+      ? ['defensive','dismissive','escalating'][Math.floor(Math.random()*3)]
+      : e.target.value;
+    toast('Đã cập nhật tính cách đối phương');
+  });
+  document.getElementById('sel-sim-lang').addEventListener('change', e=>{
+    const nl = e.target.value;
+    sim.simLang = nl;
+    store.simLangPref = nl;
+    saveStore();
+    if(sim.totalTurns === 0 && sim.turns.length === 1 && sim.turns[0].role === 'ai'){
+      sim.turns[0].text = nl === 'en' ? sim.sc.openerEn : sim.sc.openerVi;
+    }
+    applyI18n(); renderSim();
+    toast(nl === 'en' ? 'Dialogue switched to English' : 'Đã chuyển hội thoại sang Tiếng Việt');
+  });
+  document.getElementById('sim-conf-toggle').addEventListener('change', renderSim);
+  document.getElementById('btn-toggle-brief').addEventListener('click', ()=>{
+    sim.showBrief = !sim.showBrief; renderSim();
+  });
+  document.getElementById('btn-restart').addEventListener('click', ()=>launchScenario(sim.sc.id));
+
+  /* Hints & Voice Input */
+  document.getElementById('btn-hint').addEventListener('click', ()=>{
+    sim.usedHintThisTurn = true;
+    const tip = sim.simLang==='en' ? sim.sc.tipEn : sim.sc.tipVi;
+    const trap = sim.simLang==='en' ? sim.sc.trapEn : sim.sc.trapVi;
+    document.getElementById('hint-text').innerHTML = `<b>💡 Chiến thuật:</b> ${esc(tip)}<br><span style="color:var(--rose)"><b>⚠️ Tránh bẫy:</b> ${esc(trap)}</span>`;
+    document.getElementById('hint-box').classList.remove('hidden');
+  });
+  document.getElementById('btn-close-hint').addEventListener('click', ()=>document.getElementById('hint-box').classList.add('hidden'));
+
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let recog = null;
+  function stopMic(){
+    if(recog){ try{ recog.stop(); }catch(e){} recog = null; }
+    document.getElementById('btn-mic').classList.remove('recording');
+  }
+  document.getElementById('btn-mic').addEventListener('click', ()=>{
+    if(!SR){
+      toast('Trình duyệt này chưa hỗ trợ Web Speech — khuyên dùng Chrome/Edge hoặc gõ trực tiếp.');
+      return;
+    }
+    if(recog){ stopMic(); return; }
+    if(sim.timerSec > 0 && !sim.timerStarted && !sim.ended) startTimerNow();
+    const btn = document.getElementById('btn-mic');
+    try{
+      recog = new SR();
+      recog.lang = sim.simLang==='en' ? 'en-US' : 'vi-VN';
+      recog.interimResults = false;
+      recog.onstart = ()=>btn.classList.add('recording');
+      recog.onresult = e => {
+        const txt = e.results?.[0]?.[0]?.transcript || '';
+        const inp = document.getElementById('chat-input');
+        inp.value = (inp.value ? inp.value + ' ' : '') + txt;
+      };
+      recog.onend = ()=>stopMic();
+      recog.onerror = ()=>{ stopMic(); toast('Không nhận rõ giọng nói (kiểm tra quyền micro / độ ồn).'); };
+      recog.start();
+    }catch(e){ stopMic(); toast('Không thể khởi động micro'); }
+  });
+
+  /* ================== HARDENED SMART DEMO ENGINE ================== */
+  function checkSignals(txt){
+    const low = txt.toLowerCase().trim();
+    const empathy = ['hiểu','thông cảm','chia sẻ','áp lực','ghi nhận','xin lỗi','cảm ơn','trân trọng','understand','hear you','sorry','appreciate','tough','frustrat','acknowledge','respect'].some(w=>low.includes(w));
+    const ask = txt.includes('?') || ['gì','sao','nào','mấy giờ','phương án nào','khi nào','ưu tiên nào','what','how','which','when','concern','why'].some(w=>low.includes(w));
+    const blame = ['lỗi của','tại anh','tại chị','tại bạn','vô lý','không bao giờ','chẳng bao giờ','bịa đặt','your fault','blame','never help','unfair','ridiculous'].some(w=>low.includes(w));
+    const sol = ['đề xuất','phương án','chốt','ưu tiên','giải pháp','cùng','tách','đổi','lộ trình','mốc','option','plan','agree','priority','together','phase','trade','pilot','milestone','kpi'].some(w=>low.includes(w));
+    const hitKw = (sim.sc.kw||[]).some(k=>low.includes(k.toLowerCase()));
+    const hitTrapKw = (sim.sc.trapKw||[]).some(k=>low.includes(k.toLowerCase()));
+    return { low, empathy, ask, blame, sol, hitKw, hitTrap: hitTrapKw || blame };
+  }
+  function isDuplicateMsg(txt){
+    const norm = txt.toLowerCase().replace(/\s+/g,' ').trim();
+    return sim.turns.some(m => m.role === 'user' && m.text.toLowerCase().replace(/\s+/g,' ').trim() === norm);
+  }
+  function evalDemoReply(txt){
+    const isEn = sim.simLang === 'en';
+    const sig = checkSignals(txt);
+    const dup = isDuplicateMsg(txt);
+    const shortMsg = txt.trim().length < 18;
+    const vIdx = sim.totalTurns % 2;
+
+    let dT = 0, dX = 0; // NO free +4/-3 baseline!
+    let unlockedNow = false;
+    let hitTrap = sig.hitTrap;
+
+    if(dup){
+      dT = -6; dX = 8;
+      return {
+        reply: isEn
+          ? 'You just repeated the exact same point. Give me a fresh angle or concrete option.'
+          : 'Bạn vừa lặp lại đúng ý cũ rồi. Tôi cần một góc nhìn hoặc phương án cụ thể khác.',
+        dT, dX, unlockedNow:false, hitTrap:false, pivot:true
+      };
+    }
+    if(shortMsg && !sig.ask){
+      dT = -4; dX = 6;
+      return {
+        reply: isEn
+          ? 'That is too brief for this situation. Can you be more specific about what you propose?'
+          : 'Trả lời cụt như vậy tôi chưa hiểu bạn định xử lý ra sao. Nói rõ hơn được không?',
+        dT, dX, unlockedNow:false, hitTrap:false, pivot:false
+      };
+    }
+    if(sig.empathy){ dT += 8; dX -= 8; }
+    if(sig.ask){ dT += 7; dX -= 4; }
+    if(sig.sol){ dT += 9; dX -= 5; }
+    if(sig.hitTrap){ dT -= 14; dX += 18; }
+    if(!sig.empathy && !sig.ask && !sig.sol && !sig.hitKw && !sig.hitTrap){
+      dT -= 2; dX += 4; // Generic filler gets pushback, not free points
+    }
+    if(sim.persona === 'escalating'){ dX += 3; dT -= 1; }
+    if(sim.persona === 'dismissive' && !sig.sol && !sig.ask){ dT -= 3; dX += 4; }
+
+    if(!sim.unlocked && !hitTrap && ((sig.empathy && sig.ask) || (sig.hitKw && (sig.ask || sig.empathy || sig.sol)))){
+      sim.unlocked = true; unlockedNow = true; dT += 10; dX -= 8;
+    }
+
+    let reply = '';
+    if(unlockedNow){
+      reply = isEn
+        ? `Alright, I’ll be straight with you: ${sim.sc.hiddenEn} If we solve that, I’m willing to hear your plan.`
+        : `Nói thật với bạn là: ${sim.sc.hiddenVi} Nếu gỡ được chỗ đó thì mình sẵn sàng trao đổi tiếp phương án.`;
+    } else if(hitTrap){
+      const rVi = [
+        `Câu đó chạm đúng chỗ khó chịu nhất rồi đấy. Nói kiểu vậy chỉ làm mọi thứ căng hơn — bạn tính giải quyết vấn đề thật bằng cách nào?`,
+        `Nghe phản ứng vừa rồi tôi thấy bạn đang né hoặc đẩy trách nhiệm. Mình cần hướng xử lý thực tế hơn.`
+      ];
+      const rEn = [
+        `That pushed the exact wrong button. Reacting like that only raises the heat—how do you actually plan to fix this?`,
+        `That sounds like dodging or escalating. I need a constructive way forward, not that.`
+      ];
+      reply = isEn ? rEn[vIdx] : rVi[vIdx];
+    } else if(sig.empathy && sig.sol){
+      const rVi = [
+        `Cách mở lời có thiện chí đấy. Nếu chốt theo hướng bạn nói thì mốc thời gian và người chịu trách nhiệm sẽ thế nào?`,
+        `Nghe thực tế hơn rồi. Bạn nêu rõ bước tiếp theo cụ thể nhất để tôi yên tâm nhé?`
+      ];
+      const rEn = [
+        `I appreciate that tone. If we go with your proposal, what exact next step and timeline are you committing to?`,
+        `That feels more workable. Lock down one concrete owner and deadline so I can sign off.`
+      ];
+      reply = isEn ? rEn[vIdx] : rVi[vIdx];
+    } else if(sig.ask){
+      const rVi = [
+        `Câu hỏi đáng cân nhắc. Điều mình lo nhất vẫn là rủi ro tiến độ và uy tín. Bạn đề xuất cách gỡ nào?`,
+        `Bạn hỏi đúng hướng rồi, nhưng chưa đủ để tôi đổi ý. Điều kiện cụ thể nào bảo đảm cho cả hai bên?`
+      ];
+      const rEn = [
+        `Fair question. My biggest worry is timing and accountability. What concrete path do you recommend?`,
+        `Good angle—still not enough yet. What specific safeguard protects both sides here?`
+      ];
+      reply = isEn ? rEn[vIdx] : rVi[vIdx];
+    } else {
+      const rVi = [
+        `Tôi nghe rồi nhưng vẫn chưa thấy bạn giải quyết trúng nỗi lo chính của tôi. Bạn đang bỏ sót điều gì không?`,
+        `Nghe còn chung chung quá. Nếu phải chốt ngay lúc này, bạn đề xuất hành động cụ thể nào?`
+      ];
+      const rEn = [
+        `I heard you, yet it still misses my core concern. What might you be overlooking here?`,
+        `That sounds too vague. If we had to decide right now, what concrete step do you suggest?`
+      ];
+      reply = isEn ? rEn[vIdx] : rVi[vIdx];
+    }
+    return { reply, dT: clamp(dT,-15,20), dX: clamp(dX,-18,20), unlockedNow, hitTrap, pivot: unlockedNow || hitTrap };
+  }
+
+  /* ================== GEMINI MULTI-TURN CALL ================== */
+  function buildGeminiContents(turns, latestUserText){
+    const raw = [];
+    // Ensure conversation begins with user context framing if first turn is AI opener
+    if(turns.length && turns[0].role === 'ai'){
+      raw.push({ role:'user', text:`[Start of roleplay simulation. Respond in character as ${sim.sc.roleEn||sim.sc.roleVi}.]` });
+    }
+    turns.forEach(m => {
+      raw.push({ role: m.role === 'user' ? 'user' : 'model', text: m.text });
+    });
+    raw.push({ role:'user', text: latestUserText });
+
+    // Collapse consecutive same-role messages (required by Gemini API)
+    const contents = [];
+    raw.forEach(item => {
+      const prev = contents[contents.length-1];
+      if(prev && prev.role === item.role){
+        prev.parts[0].text += '\n' + item.text;
+      } else {
+        contents.push({ role: item.role, parts:[{ text: item.text }] });
+      }
+    });
+    return contents;
+  }
+
+  async function callGeminiJSON(bodyObj, timeoutMs=25000){
+    const model = store.apiModel || 'gemini-3-flash-preview';
+    const ctrl = new AbortController();
+    const tId = setTimeout(()=>ctrl.abort(), timeoutMs);
+    try{
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKeyMem)}`;
+      const r = await fetch(url, {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify(bodyObj),
+        signal: ctrl.signal
+      });
+      if(!r.ok) throw new Error('HTTP ' + r.status);
+      const data = await r.json();
+      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if(!text) throw new Error('Empty response');
+      return JSON.parse(text);
+    } finally {
+      clearTimeout(tId);
+    }
+  }
+
+  async function callGeminiChat(userText){
+    const langName = sim.simLang === 'en' ? 'English' : 'Vietnamese';
+    const personaDesc = {
+      defensive: 'Defensive & guarded. Do not concede easily; push back politely until the user asks insightful questions or proposes clear trade-offs.',
+      dismissive: 'Dismissive & skeptical. Act impatient and unimpressed by vague talk; only soften when given concrete logic, empathy, or data.',
+      escalating: 'Stressed & heated. Press harder if the user sounds defensive or triggers the trap; calm down only when validated first.'
+    }[sim.persona] || 'Defensive & realistic.';
+
+    const sysText = [
+      `You are roleplaying a realistic high-stakes situational simulation.`,
+      `Scenario: ${sim.sc.titleVi} / ${sim.sc.titleEn}.`,
+      `Your role: ${sim.sc.roleVi} / ${sim.sc.roleEn}.`,
+      `Context: ${sim.sc.hookVi} / ${sim.sc.hookEn}.`,
+      `User's goal: ${sim.sc.goalVi}.`,
+      `Hidden pain point (DO NOT reveal unless user genuinely empathizes/asks open questions about your real worry, OR unlocked=${sim.unlocked}): ${sim.sc.hiddenVi} (${sim.sc.hiddenEn}).`,
+      `Reaction Trap to watch for: ${sim.sc.trapVi} (${sim.sc.trapEn}). If the user falls into this trap, set hitTrap=true, lower dT sharply, raise dX sharply, and react realistically.`,
+      `Persona style: ${personaDesc}`,
+      `Current state BEFORE this user reply -> Trust: ${sim.trust}/100, Tension: ${sim.tension}/100, Hidden already unlocked: ${sim.unlocked}.`,
+      `Important anti-sycophancy rule: DO NOT be overly polite or quickly agree just to please the user. Stay fully in character in ${langName} (1-3 crisp sentences max, natural spoken tone).`
+    ].join('\n');
+
+    const parsed = await callGeminiJSON({
+      systemInstruction: { parts:[{ text: sysText }] },
+      contents: buildGeminiContents(sim.turns, userText),
+      generationConfig: {
+        responseMimeType: 'application/json',
+        responseSchema: {
+          type: 'OBJECT',
+          properties: {
+            reply: { type:'STRING' },
+            dT: { type:'INTEGER' },
+            dX: { type:'INTEGER' },
+            unlockedNow: { type:'BOOLEAN' },
+            hitTrap: { type:'BOOLEAN' },
+            trapNote: { type:'STRING' }
+          },
+          required: ['reply','dT','dX','unlockedNow','hitTrap']
+        }
+      }
+    });
+
+    const dT = clamp(parsed.dT, -15, 20);
+    const dX = clamp(parsed.dX, -18, 20);
+    const unlockedNow = !sim.unlocked && !!parsed.unlockedNow;
+    if(unlockedNow) sim.unlocked = true;
+    return {
+      reply: String(parsed.reply || '').trim() || '...',
+      dT, dX, unlockedNow,
+      hitTrap: !!parsed.hitTrap,
+      pivot: unlockedNow || !!parsed.hitTrap
+    };
+  }
+
+  /* ================== SEND TURN ================== */
+  async function sendTurn(){
+    if(sim.ended || sim.isSending) return;
+    const inp = document.getElementById('chat-input');
+    const txt = inp.value.trim();
+    if(!txt) return;
+    inp.value = '';
+    pauseTimer();
+
+    const snap = makeSnap(); // Exact snapshot BEFORE this turn
+    sim.totalTurns++;
+    if(sim.usedHintThisTurn) sim.hintsUsed++;
+    sim.usedHintThisTurn = false;
+    document.getElementById('hint-box').classList.add('hidden');
+
+    sim.turns.push({ role:'user', text:txt, time:nowTime(), snap });
+    sim.isSending = true;
+    renderSim();
+
+    let res = null;
+    if(apiKeyMem){
+      try{
+        // Pass turns excluding the just-pushed latest user msg so buildGeminiContents appends it cleanly
+        const prevTurns = sim.turns.slice(0, -1);
+        const origTurns = sim.turns;
+        sim.turns = prevTurns;
+        try{ res = await callGeminiChat(txt); }
+        finally{ sim.turns = origTurns; }
+      }catch(e){
+        toast('Lỗi kết nối AI (' + (e.name==='AbortError'?'quá giờ':'API') + ') — tự chuyển Demo thông minh');
+        res = evalDemoReply(txt);
+      }
+    } else {
+      await new Promise(r=>setTimeout(r, 260));
+      res = evalDemoReply(txt);
+    }
+
+    sim.isSending = false;
+    if(res.hitTrap) sim.hitTrapCount++;
+    sim.trust = clamp(sim.trust + res.dT, 0, 100);
+    sim.tension = clamp(sim.tension + res.dX, 0, 100);
+    sim.historyPts.push({ t:sim.trust, x:sim.tension });
+    sim.turns.push({
+      role:'ai', text:res.reply, time:nowTime(),
+      dTrust:res.dT, dTension:res.dX, hitTrap:res.hitTrap, pivot:res.pivot, snap:null
+    });
+
+    if((sim.trust >= 75 && sim.unlocked) || sim.trust >= 82){
+      renderSim();
+      await finishSim('win');
+    } else if(sim.tension >= 92){
+      renderSim();
+      await finishSim('loss');
+    } else {
+      renderSim();
+      if(sim.timerSec > 0){
+        sim.timerStarted = true;
+        sim.timerLeft = sim.timerSec;
+        resumeTimerTick();
+      }
+    }
+  }
+
+  document.getElementById('btn-send').addEventListener('click', sendTurn);
+  document.getElementById('chat-input').addEventListener('keydown', e=>{
+    if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); sendTurn(); }
+  });
+  document.getElementById('btn-debrief').addEventListener('click', ()=>{
+    if(!sim.ended && !sim.isSending && sim.totalTurns > 0){
+      finishSim(sim.trust>=65?'win':(sim.tension>=80?'loss':'draw'));
+    }
+  });
+
+  /* ================== REAL QUOTE-CITING DEBRIEF ================== */
+  function buildDemoDebrief(outcome){
+    const userMsgs = sim.turns.filter(m=>m.role==='user').map((m,i)=>({ idx:i+1, text:m.text, sig:checkSignals(m.text) }));
+    const emCount = userMsgs.filter(u=>u.sig.empathy).length;
+    const askCount = userMsgs.filter(u=>u.sig.ask).length;
+    const solCount = userMsgs.filter(u=>u.sig.sol).length;
+    const trapMsgs = userMsgs.filter(u=>u.sig.hitTrap);
+    const best = [...userMsgs].sort((a,b)=>
+      ((b.sig.empathy?2:0)+(b.sig.ask?2:0)+(b.sig.sol?2:0)-(b.sig.hitTrap?4:0)) -
+      ((a.sig.empathy?2:0)+(a.sig.ask?2:0)+(a.sig.sol?2:0)-(a.sig.hitTrap?4:0))
+    )[0];
+    const worst = [...userMsgs].sort((a,b)=>
+      ((a.sig.hitTrap?-5:0)+(a.sig.empathy?2:0)+(a.sig.ask?2:0)+(a.sig.sol?2:0)) -
+      ((b.sig.hitTrap?-5:0)+(b.sig.empathy?2:0)+(b.sig.ask?2:0)+(b.sig.sol?2:0))
+    )[0];
+
+    const quotes = [];
+    if(best){
+      const flags = [best.sig.empathy&&'có đồng cảm', best.sig.ask&&'đặt câu hỏi', best.sig.sol&&'đề xuất giải pháp'].filter(Boolean).join(', ');
+      quotes.push({
+        quote: best.text,
+        type: (best.sig.hitTrap ? 'improve' : 'strength'),
+        assessment: flags ? `Lượt ${best.idx} hiệu quả nhờ: ${flags}.` : `Lượt ${best.idx} là câu tốt nhất phiên nhưng vẫn còn khá chung chung.`,
+        rewrite: best.sig.hitTrap ? (sim.simLang==='en'?sim.sc.tipEn:sim.sc.tipVi) : ''
+      });
+    }
+    if(worst && worst.idx !== best?.idx){
+      quotes.push({
+        quote: worst.text,
+        type: 'improve',
+        assessment: worst.sig.hitTrap
+          ? `Lượt ${worst.idx} chạm bẫy phản ứng (${sim.sc.trapVi}) làm căng thẳng tăng vọt.`
+          : `Lượt ${worst.idx} thiếu câu hỏi mở hoặc chưa chạm nỗi lo gốc của đối phương.`,
+        rewrite: sim.simLang==='en' ? sim.sc.tipEn : sim.sc.tipVi
+      });
+    } else if(trapMsgs.length === 0 && best){
+      quotes.push({
+        quote: best.text,
+        type: 'improve',
+        assessment: 'Gợi ý nâng tầm thêm một nấc để chốt cam kết rõ người, rõ mốc giờ.',
+        rewrite: sim.simLang==='en' ? sim.sc.tipEn : sim.sc.tipVi
+      });
+    }
+
+    const s1 = clamp((sim.unlocked?55:25) + emCount*18 + askCount*12 - trapMsgs.length*15, 15, 95);
+    const s2 = clamp(100 - sim.tension + (trapMsgs.length? -12 : 8), 15, 96);
+    const s3 = clamp(35 + solCount*22 + (sim.hintsUsed===0?12:0) - trapMsgs.length*10, 20, 94);
+    const s4 = clamp(30 + solCount*26 + (sim.unlocked?18:0), 20, 94);
+    const s5 = outcome==='win' ? clamp(75+solCount*8,75,96) : (outcome==='draw'?58:32);
+
+    return {
+      source: 'demo',
+      summary: `Phân tích nhanh từ ${userMsgs.length} lượt nói của bạn: ${sim.unlocked?'đã mở khóa được nút thắt ẩn':'chưa khai thác được nút thắt ẩn'}; ${trapMsgs.length?'dính bẫy phản ứng '+trapMsgs.length+' lần':'tránh được bẫy phản ứng thường gặp'}. (Nhập Gemini API Key trong Cài đặt để nhận AI Debrief viết lại câu mẫu sát từng chữ bạn nói.)`,
+      competencies: [
+        { name:'Đọc vị & đồng cảm', score:s1, evidence:`Ghi nhận ${emCount} lượt đồng cảm, ${askCount} câu hỏi mở.` },
+        { name:'Kiểm soát cảm xúc', score:s2, evidence:`Tension chốt phiên ở ${sim.tension}%; dính bẫy ${trapMsgs.length} lần.` },
+        { name:'Giữ lập trường', score:s3, evidence:`Tự chủ không gợi ý: ${sim.totalTurns?Math.round(((sim.totalTurns-sim.hintsUsed)/sim.totalTurns)*100):100}%.` },
+        { name:'Chất lượng giải pháp', score:s4, evidence:`Phát hiện ${solCount} lượt nêu giải pháp / ưu tiên.` },
+        { name:'Chốt cam kết', score:s5, evidence:`Kết cục: ${outcome==='win'?'Thắng lợi':(outcome==='loss'?'Leo thang':'Hòa')}.` }
+      ],
+      quotes,
+      trapCheck: {
+        hit: sim.hitTrapCount > 0,
+        note: sim.hitTrapCount > 0
+          ? `Bạn đã dính bẫy "${sim.sc.trapVi}" ${sim.hitTrapCount} lần trong phiên này.`
+          : `Tốt! Bạn đã tránh được bẫy "${sim.sc.trapVi}".`
+      },
+      culturalVi: sim.sc.tipVi,
+      culturalEn: sim.sc.tipEn,
+      suggestedMission: `Áp dụng thực tế: ${sim.sc.goalVi} (tình huống tương tự "${sim.sc.titleVi}")`
+    };
+  }
+
+  async function callGeminiDebrief(outcome){
+    const transcript = sim.turns.map((m,i)=>`[Lượt ${i+1} - ${m.role==='user'?'BẠN':'ĐỐI PHƯƠNG'}]: "${m.text}"`).join('\n');
+    const sys = [
+      `You are a sharp, honest Vietnamese–English situational communication coach reviewing a roleplay transcript.`,
+      `Scenario: ${sim.sc.titleVi} (${sim.sc.titleEn}) | Role: ${sim.sc.roleVi}.`,
+      `Goal: ${sim.sc.goalVi}. Hidden pain point: ${sim.sc.hiddenVi}.`,
+      `Known reaction trap: ${sim.sc.trapVi} (${sim.sc.trapEn}).`,
+      `Outcome: ${outcome} | Final Trust: ${sim.trust}% | Tension: ${sim.tension}% | Unlocked hidden: ${sim.unlocked} | Hints used: ${sim.hintsUsed}/${sim.totalTurns}.`,
+      `RULES:`,
+      `1. Respond in Vietnamese (with English comparison phrases in culturalEn and rewrites when helpful).`,
+      `2. In "quotes", you MUST quote EXACT substrings written by "BẠN" from the transcript — NEVER invent quotes.`,
+      `3. Be brutally honest and evidence-based, avoid generic flattery.`,
+      `4. Give 5 competencies with exact names: "Đọc vị & đồng cảm", "Kiểm soát cảm xúc", "Giữ lập trường", "Chất lượng giải pháp", "Chốt cam kết".`
+    ].join('\n');
+
+    const parsed = await callGeminiJSON({
+      systemInstruction: { parts:[{ text: sys }] },
+      contents: [{ role:'user', parts:[{ text: `Transcript:\n${transcript}\n\nEvaluate this transcript and return JSON.` }] }],
+      generationConfig: {
+        responseMimeType: 'application/json',
+        responseSchema: {
+          type:'OBJECT',
+          properties:{
+            summary:{type:'STRING'},
+            competencies:{
+              type:'ARRAY',
+              items:{
+                type:'OBJECT',
+                properties:{ name:{type:'STRING'}, score:{type:'INTEGER'}, evidence:{type:'STRING'} },
+                required:['name','score','evidence']
+              }
+            },
+            quotes:{
+              type:'ARRAY',
+              items:{
+                type:'OBJECT',
+                properties:{ quote:{type:'STRING'}, type:{type:'STRING'}, assessment:{type:'STRING'}, rewrite:{type:'STRING'} },
+                required:['quote','type','assessment','rewrite']
+              }
+            },
+            trapCheck:{
+              type:'OBJECT',
+              properties:{ hit:{type:'BOOLEAN'}, note:{type:'STRING'} },
+              required:['hit','note']
+            },
+            culturalVi:{type:'STRING'},
+            culturalEn:{type:'STRING'},
+            suggestedMission:{type:'STRING'}
+          },
+          required:['summary','competencies','quotes','trapCheck','culturalVi','culturalEn','suggestedMission']
+        }
+      }
+    }, 30000);
+    parsed.source = 'ai';
+    return parsed;
+  }
+
+  async function finishSim(outcome){
+    sim.ended = true; pauseTimer();
+    const sr = sim.totalTurns ? Math.round(((sim.totalTurns - sim.hintsUsed)/sim.totalTurns)*100) : 100;
+    const p = document.getElementById('debrief-panel');
+    p.classList.remove('hidden');
+
+    if(apiKeyMem && sim.totalTurns > 0){
+      p.innerHTML = `<div class="debrief"><div class="row"><span class="typing-dots"><span></span><span></span><span></span></span><b>Đang phân tích từng câu nói thật của bạn để tạo AI Debrief...</b></div></div>`;
+      renderSim();
+    }
+
+    let debrief = null;
+    if(apiKeyMem && sim.totalTurns > 0){
+      try{ debrief = await callGeminiDebrief(outcome); }
+      catch(e){
+        toast('Không tạo được AI Debrief — dùng phân tích câu thật chế độ nhanh');
+        debrief = buildDemoDebrief(outcome);
+      }
+    } else {
+      debrief = buildDemoDebrief(outcome);
+    }
+
+    sim.lastDebrief = debrief;
+    if(outcome==='win' && !store.completedSc.includes(sim.sc.id)) store.completedSc.push(sim.sc.id);
+    const dk = dateKey();
+    store.sessions.push({
+      id:'ses_'+Date.now(), scId:sim.sc.id,
+      titleVi:sim.sc.titleVi, titleEn:sim.sc.titleEn, cat:sim.sc.cat,
+      outcome, trust:sim.trust, tension:sim.tension, sr,
+      mode: apiKeyMem ? 'ai' : 'demo',
+      turnsCount: sim.totalTurns, hintsUsed: sim.hintsUsed,
+      trapHit: sim.hitTrapCount > 0 || !!debrief.trapCheck?.hit,
+      unlocked: sim.unlocked,
+      summary: debrief.summary,
+      ts: Date.now(), dateKey: dk
+    });
+    touchStreak();
+    saveStore();
+    renderDebriefCard(outcome, sr, debrief);
+    renderSim();
+  }
+
+  function renderDebriefCard(outcome, sr, d){
+    const pts = sim.historyPts;
+    const W=420, H=120, P=18;
+    const sx = i => pts.length<2 ? W/2 : P + (i/(pts.length-1))*(W-2*P);
+    const sy = v => H - P - (v/100)*(H-2*P);
+    const tLine = pts.map((p,i)=>`${sx(i)},${sy(p.t)}`).join(' ');
+    const xLine = pts.map((p,i)=>`${sx(i)},${sy(p.x)}`).join(' ');
+
+    const badge = outcome==='win'
+      ? '<span class="pill pill-emerald">🏆 THẮNG LỢI · Gỡ rối thành công</span>'
+      : (outcome==='loss' ? '<span class="pill pill-rose">🔥 LEO THANG · Cần hạ nhiệt sớm hơn</span>' : '<span class="pill pill-amber">🤝 HÒA · Đã giữ được đối thoại</span>');
+    const srcBadge = d.source==='ai'
+      ? '<span class="pill pill-emerald">✨ AI Debrief trích dẫn thực</span>'
+      : '<span class="pill pill-indigo">⚡ Phân tích nhanh (Demo)</span>';
+
+    const trapHtml = d.trapCheck
+      ? `<div class="notice ${d.trapCheck.hit?'notice-amber':''}" style="margin:10px 0"><span><b>${d.trapCheck.hit?'⚠️ Bẫy phản ứng đã kích hoạt':'🛡️ Đã tránh bẫy phản ứng'}:</b> ${esc(d.trapCheck.note)}</span></div>`
+      : '';
+
+    const quotesHtml = (d.quotes||[]).map(q => `
+      <div class="quote-card ${q.type==='strength'?'strength':'improve'}">
+        <span class="pill ${q.type==='strength'?'pill-emerald':'pill-amber'}">${q.type==='strength'?'✓ Điểm sáng':'↺ Cần chỉnh'}</span>
+        <div class="quote-raw">“${esc(q.quote)}”</div>
+        <div style="font-size:12px;color:var(--muted)">${esc(q.assessment)}</div>
+        ${q.rewrite ? `<div class="quote-rewrite"><b>Gợi ý sửa:</b> ${esc(q.rewrite)}</div>` : ''}
+      </div>`).join('');
+
+    const lastUserIdx = (() => {
+      for(let i=sim.turns.length-1; i>=0; i--) if(sim.turns[i].role==='user' && sim.turns[i].snap) return i;
+      return -1;
+    })();
+
+    const p = document.getElementById('debrief-panel');
+    p.classList.remove('hidden');
+    p.innerHTML = `
+      <div class="debrief">
+        <div class="between" style="margin-bottom:8px">
+          <div>
+            <h3 style="font-size:18px;font-weight:800">Báo cáo tổng kết phiên</h3>
+            <div style="font-size:12px;color:var(--muted)">${esc(sim.sc.titleVi)} · Tự chủ: <b>${sr}%</b> · Gợi ý: ${sim.hintsUsed}/${sim.totalTurns}</div>
+          </div>
+          <div class="row">${srcBadge}${badge}</div>
+        </div>
+        <p style="font-size:13px;margin-bottom:10px">${esc(d.summary)}</p>
+        ${trapHtml}
+
+        <div style="background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:12px;margin-bottom:12px">
+          <div class="between" style="font-size:11px;font-weight:700;margin-bottom:4px"><span style="color:var(--emerald)">● Trust (${sim.trust}%)</span><span style="color:var(--rose)">● Tension (${sim.tension}%)</span></div>
+          <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:112px;display:block">
+            <line x1="${P}" y1="${sy(50)}" x2="${W-P}" y2="${sy(50)}" stroke="var(--border)" stroke-dasharray="4"/>
+            <polyline fill="none" stroke="var(--emerald)" stroke-width="3" points="${tLine}" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline fill="none" stroke="var(--rose)" stroke-width="3" points="${xLine}" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+
+        <h4 style="font-size:13.5px;font-weight:800;margin-bottom:8px">5 Năng lực xử lý tình huống</h4>
+        ${(d.competencies||[]).map(c=>{
+          const scVal = clamp(c.score,0,100);
+          return `<div class="comp-row"><span>${esc(c.name)}</span><div class="meter-track"><div class="meter-fill" style="width:${scVal}%;background:linear-gradient(90deg,var(--teal),var(--indigo))"></div></div><span style="text-align:right">${scVal}%</span></div><div class="comp-ev">${esc(c.evidence||'')}</div>`;
+        }).join('')}
+
+        ${quotesHtml ? `<h4 style="font-size:13.5px;font-weight:800;margin-top:12px">Trích dẫn từ chính câu nói của bạn</h4>${quotesHtml}` : ''}
+
+        <div class="two-col">
+          <div class="card" style="background:var(--surface2)"><b>🇻🇳 Góc nhìn văn hóa Việt</b><p style="font-size:12.5px;margin-top:4px;color:var(--muted)">${esc(d.culturalVi)}</p></div>
+          <div class="card" style="background:var(--surface2)"><b>🇬🇧 Góc nhìn Quốc tế</b><p style="font-size:12.5px;margin-top:4px;color:var(--muted)">${esc(d.culturalEn)}</p></div>
+        </div>
+
+        <div class="row" style="margin-top:14px;justify-content:flex-end">
+          ${lastUserIdx>=0 ? `<button class="btn btn-soft btn-sm" id="btn-deb-rewind">↺ Tua lại lượt cuối</button>` : ''}
+          <button class="btn btn-primary btn-sm" id="btn-deb-mission">🚀 Chuyển sang Nhiệm vụ đời thật</button>
+        </div>
+      </div>`;
+
+    const rBtn = document.getElementById('btn-deb-rewind');
+    if(rBtn) rBtn.addEventListener('click', ()=>rewindTo(lastUserIdx));
+    document.getElementById('btn-deb-mission').addEventListener('click', ()=>{
+      pendingMissionSuggestion = d.suggestedMission || ('Áp dụng: ' + sim.sc.titleVi);
+      openNewMissionModal(pendingMissionSuggestion);
+    });
+  }
+
+  /* ================== TAB 3: 14-DAY LADDER ================== */
+  function renderLadder(){
+    const done = store.ladderDone.length;
+    document.getElementById('ladder-count-pill').textContent = `${done} / 14 ngày`;
+    document.getElementById('ladder-bar').style.width = `${(done/14)*100}%`;
+    document.getElementById('sel-ladder-lang').value = store.ladderLangMode || 'pref';
+
+    document.getElementById('day-grid').innerHTML = LADDER.map(x => {
+      const isDone = store.ladderDone.includes(x.d);
+      const isSel = sim.selectedDay === x.d;
+      return `<button class="day-tile ${isDone?'done':''} ${isSel?'current':''}" data-day="${x.d}"><span>${isDone?'✓':x.d}</span><small>N${x.d}</small></button>`;
+    }).join('');
+    const d = LADDER.find(x=>x.d===sim.selectedDay) || LADDER[0];
+    const sc = SCENARIOS.find(x=>x.id===d.sc) || SCENARIOS[0];
+    const isDone = store.ladderDone.includes(d.d);
+    document.getElementById('day-detail').innerHTML = `
+      <div class="between">
+        <div>
+          <span class="pill pill-indigo">Ngày ${d.d} · ${d.d<=5?'An toàn':(d.d<=10?'Áp lực vừa':'Thực chiến cao')}</span>
+          <h3 style="font-size:18px;font-weight:800;margin-top:6px">${esc(sc.titleVi)}</h3>
+        </div>
+        <label class="toggle-wrap"><input type="checkbox" id="chk-day-done" ${isDone?'checked':''}><span>Hoàn thành</span></label>
+      </div>
+      <p style="font-size:13.5px;margin:10px 0"><b>Trọng tâm:</b> ${esc(d.focus)}</p>
+      <p style="font-size:13px;color:var(--teal);margin-bottom:10px"><b>🚀 Nhiệm vụ nhỏ ngoài đời:</b> ${esc(d.task)}</p>
+      <div class="row" style="margin-bottom:12px">
+        <span class="pill pill-amber">${d.timer?d.timer+'s / lượt':'Không đồng hồ'}</span>
+        <span class="pill pill-rose">${d.lock?'Khóa gợi ý L1':'Mở gợi ý'}</span>
+      </div>
+      <div class="between">
+        <input type="text" id="inp-day-note" placeholder="Ghi chú nhanh cảm nhận ngày ${d.d}..." value="${esc(store.ladderNotes[d.d]||'')}" style="flex:1;min-width:200px;padding:8px 12px;border-radius:10px;border:1px solid var(--border);background:var(--surface2);font-size:12.5px">
+        <button class="btn btn-primary" id="btn-run-day">⚡ Luyện ngay Ngày ${d.d}</button>
+      </div>`;
+
+    document.getElementById('chk-day-done').addEventListener('change', e=>{
+      if(e.target.checked && !store.ladderDone.includes(d.d)){ store.ladderDone.push(d.d); touchStreak(); }
+      if(!e.target.checked) store.ladderDone = store.ladderDone.filter(x=>x!==d.d);
+      saveStore(); renderLadder();
+    });
+    document.getElementById('inp-day-note').addEventListener('change', e=>{
+      store.ladderNotes[d.d] = e.target.value; saveStore(); toast('Đã lưu ghi chú ngày ' + d.d);
+    });
+    document.getElementById('btn-run-day').addEventListener('click', ()=>{
+      const mode = store.ladderLangMode || 'pref';
+      const lang = mode === 'vi' ? 'vi' : (mode === 'en' ? 'en' : (mode === 'alt' ? (d.d%2===0?'en':'vi') : (store.simLangPref || 'vi')));
+      launchScenario(d.sc, { timer:d.timer, p:d.p, lock:d.lock, lang });
+    });
+  }
+  document.getElementById('day-grid').addEventListener('click', e=>{
+    const b = e.target.closest('[data-day]');
+    if(b){ sim.selectedDay = Number(b.dataset.day); renderLadder(); }
+  });
+  document.getElementById('sel-ladder-lang').addEventListener('change', e=>{
+    store.ladderLangMode = e.target.value; saveStore();
+  });
+
+  /* ================== TAB 4: MISSIONS (FIXED SLIDERS + CRUD) ================== */
+  function openNewMissionModal(prefill){
+    document.getElementById('m-inp-title').value = prefill || '';
+    document.getElementById('m-inp-pred').value = '6';
+    document.getElementById('m-inp-pred-lbl').textContent = '6';
+    openModal('modal-mission');
+  }
+  document.getElementById('btn-open-new-mission').addEventListener('click', ()=>openNewMissionModal(''));
+  document.getElementById('m-inp-pred').addEventListener('input', e=>{
+    document.getElementById('m-inp-pred-lbl').textContent = e.target.value;
+  });
+  document.getElementById('btn-save-mission').addEventListener('click', ()=>{
+    const title = document.getElementById('m-inp-title').value.trim();
+    if(!title){ toast('Vui lòng nhập nội dung nhiệm vụ'); return; }
+    const pred = clamp(document.getElementById('m-inp-pred').value, 1, 10);
+    store.missions.unshift({
+      id:'m_'+Date.now(), title, scId:sim.sc?.id||null,
+      pred, act:null, done:false, note:'', createdAt:Date.now(), completedAt:null
+    });
+    saveStore(); closeModal('modal-mission');
+    switchTab('missions');
+    toast('Đã thêm nhiệm vụ đời thật!');
+  });
+
+  function updateMissionStats(){
+    const st = avgAnxStats();
+    const sr = avgSelfReliance();
+    document.getElementById('avg-pred').textContent = st ? st.avgP.toFixed(1)+'/10' : '—';
+    document.getElementById('avg-act').textContent = st ? st.avgA.toFixed(1)+'/10' : '—';
+    document.getElementById('bar-pred').style.width = st ? (st.avgP*10)+'%' : '0%';
+    document.getElementById('bar-act').style.width = st ? (st.avgA*10)+'%' : '0%';
+    document.getElementById('mission-delta-pill').textContent = st
+      ? (st.drop >= 0 ? `Giảm ${st.drop.toFixed(1)} điểm (${st.count} nhiệm vụ)` : `Tăng ${Math.abs(st.drop).toFixed(1)} điểm (${st.count} nhiệm vụ)`)
+      : 'Chưa có nhiệm vụ đã chấm';
+    document.getElementById('mission-sr-val').textContent = sr !== null ? sr + '%' : '—';
+  }
+
+  function renderMissions(){
+    updateMissionStats();
+    const box = document.getElementById('missions-list');
+    if(!store.missions.length){
+      box.innerHTML = `<div class="card empty-state"><div style="font-size:28px">🚀</div><h3>Chưa có nhiệm vụ đời thật nào</h3><p>Mục tiêu Pilot: hoàn thành & tick xong <b>≥ 1 nhiệm vụ</b> áp dụng ngoài đời thực. Hãy hoàn thành 1 phiên luyện hoặc nhấn <b>+ Thêm nhiệm vụ mới</b>.</p></div>`;
+      return;
+    }
+    box.innerHTML = store.missions.map(m => {
+      const actDisplay = m.act != null ? m.act : '—';
+      const actSliderVal = m.act != null ? m.act : m.pred;
+      return `
+        <div class="card" data-mid="${esc(m.id)}" style="${m.done?'border-color:var(--emerald)':''}">
+          <div class="between">
+            <div style="font-weight:800;font-size:14.5px">${esc(m.title)}</div>
+            <div class="row">
+              <button class="btn btn-sm ${m.done?'btn-soft':'btn-primary'}" data-m-toggle="${esc(m.id)}">${m.done?'✓ Đã áp dụng ngoài đời':'Đánh dấu đã làm'}</button>
+              <button class="msg-act" data-m-del="${esc(m.id)}" title="Xóa nhiệm vụ">🗑️</button>
+            </div>
+          </div>
+          <div class="slider-row">
+            <span style="width:135px">Dự đoán: <b data-m-plbl="${esc(m.id)}">${m.pred}</b>/10</span>
+            <input type="range" min="1" max="10" value="${m.pred}" data-m-range="pred" data-m-id="${esc(m.id)}">
+          </div>
+          <div class="slider-row">
+            <span style="width:135px">Thực tế: <b data-m-albl="${esc(m.id)}">${actDisplay}</b>${m.act!=null?'/10':''}</span>
+            <input type="range" min="1" max="10" value="${actSliderVal}" data-m-range="act" data-m-id="${esc(m.id)}">
+          </div>
+          <input type="text" placeholder="Ghi lại điều thực tế xảy ra (không dán thông tin mật)..." value="${esc(m.note||'')}" data-m-note="${esc(m.id)}" style="width:100%;margin-top:9px;padding:8px 11px;border-radius:10px;border:1px solid var(--border);background:var(--surface2);font-size:12.5px">
+        </div>`;
+    }).join('');
+  }
+
+  // Smooth slider drag — update ONLY text labels + summary bars, NO full DOM re-render!
+  document.getElementById('missions-list').addEventListener('input', e => {
+    const r = e.target.closest('[data-m-range]');
+    if(!r) return;
+    const id = r.dataset.mId;
+    const field = r.dataset.mRange;
+    const m = store.missions.find(x=>x.id===id);
+    if(!m) return;
+    const v = clamp(r.value, 1, 10);
+    m[field] = v;
+    const lbl = document.querySelector(field==='pred' ? `[data-m-plbl="${id}"]` : `[data-m-albl="${id}"]`);
+    if(lbl){
+      lbl.textContent = field==='act' ? `${v}` : `${v}`;
+      if(field==='act' && !lbl.parentElement.textContent.includes('/10')) lbl.insertAdjacentText('afterend', '/10');
+    }
+    updateMissionStats();
+  });
+  document.getElementById('missions-list').addEventListener('change', e => {
+    const r = e.target.closest('[data-m-range]');
+    if(r){ saveStore(); return; }
+    const n = e.target.closest('[data-m-note]');
+    if(n){
+      const m = store.missions.find(x=>x.id===n.dataset.mNote);
+      if(m){ m.note = n.value; saveStore(); toast('Đã lưu ghi chú nhiệm vụ'); }
+    }
+  });
+  document.getElementById('missions-list').addEventListener('click', e => {
+    const tog = e.target.closest('[data-m-toggle]');
+    if(tog){
+      const m = store.missions.find(x=>x.id===tog.dataset.mToggle);
+      if(!m) return;
+      m.done = !m.done;
+      if(m.done){
+        m.completedAt = Date.now();
+        touchStreak();
+        if(m.act == null) toast('Đã đánh dấu xong! Đừng quên kéo thanh Thực tế (1–10) nhé.');
+        else toast('Tuyệt vời! Đã ghi nhận nhiệm vụ đời thật.');
+      }
+      saveStore(); renderMissions(); return;
+    }
+    const del = e.target.closest('[data-m-del]');
+    if(del){
+      const id = del.dataset.mDel;
+      showConfirm('Xóa nhiệm vụ này?', 'Nhiệm vụ sẽ bị xóa khỏi thống kê Pilot.', 'Xóa', ()=>{
+        store.missions = store.missions.filter(x=>x.id!==id);
+        saveStore(); renderMissions(); toast('Đã xóa nhiệm vụ');
+      });
+    }
+  });
+
+  /* ================== TAB 5: PLAYBOOK ================== */
+  function renderPlaybook(){
+    document.getElementById('pb-grid').innerHTML = FRAMEWORKS.map(f=>`
+      <div class="pb-card" data-pb-toggle>
+        <div class="between"><b style="font-size:15px">${esc(f.name)}</b><span class="pill pill-indigo">${esc(f.tag)}</span></div>
+        <div class="formula">${esc(f.formula)}</div>
+        <div class="pb-ex" style="font-size:12.5px;color:var(--muted)">
+          <p><b>🇻🇳</b> ${esc(f.vi)}</p>
+          <p style="margin-top:6px"><b>🇬🇧</b> ${esc(f.en)}</p>
+        </div>
+      </div>`).join('');
+    renderPhrases();
+  }
+  document.getElementById('pb-grid').addEventListener('click', e=>{
+    const card = e.target.closest('[data-pb-toggle]');
+    if(card) card.querySelector('.pb-ex').classList.toggle('hidden');
+  });
+  function renderPhrases(){
+    const q = (document.getElementById('phrase-search').value || '').toLowerCase();
+    const list = PHRASES.filter(p=>p.t.toLowerCase().includes(q)||p.vi.toLowerCase().includes(q)||p.en.toLowerCase().includes(q));
+    document.getElementById('phrase-tbody').innerHTML = list.map(p=>`<tr><td><b>${esc(p.t)}</b></td><td>${esc(p.vi)}</td><td>${esc(p.en)}</td></tr>`).join('');
+  }
+  document.getElementById('phrase-search').addEventListener('input', renderPhrases);
+
+  /* ================== TAB 6: PILOT HUB & EXPORT ================== */
+  function buildPilotExportObj(){
+    const pm = pilotMetrics();
+    return {
+      schema: 'commcoach_pilot_v4',
+      exportedAt: new Date().toISOString(),
+      pilotId: store.pilotId || 'UNSET',
+      cohort: store.cohort || 'other',
+      startDate: pm.start,
+      pilotDay: Math.min(14, pm.dayNum),
+      sessionsTotal: store.sessions.length,
+      sessionsWeek1: pm.w1,
+      sessionsWeek2: pm.w2,
+      passMetric1_W1: pm.w1 >= 3,
+      passMetric1_W2: pm.w2 >= 3,
+      missionsTotal: store.missions.length,
+      missionsDone: pm.missionsDone,
+      passMetric2: pm.missionsDone >= 1,
+      avgSelfReliance: pm.sr,
+      avgPredAnxiety: pm.anx ? Number(pm.anx.avgP.toFixed(2)) : null,
+      avgActAnxiety: pm.anx ? Number(pm.anx.avgA.toFixed(2)) : null,
+      anxietyDrop: pm.anx ? Number(pm.anx.drop.toFixed(2)) : null,
+      trapAvoidPct: pm.trapAvoidPct,
+      aiSessions: pm.aiCount,
+      demoSessions: pm.demoCount,
+      ladderDaysDone: store.ladderDone.length,
+      scenariosWon: store.completedSc.length
+    };
+  }
+  function csvCell(v){
+    const s = String(v ?? '');
+    return `"${s.replace(/"/g,'""')}"`;
+  }
+  function buildPilotCsvRow(){
+    const o = buildPilotExportObj();
+    const headers = ['pilotId','cohort','startDate','pilotDay','sessionsWeek1','sessionsWeek2','sessionsTotal','missionsDone','avgSelfReliance','avgPredAnxiety','avgActAnxiety','anxietyDrop','trapAvoidPct','aiSessions','demoSessions','ladderDaysDone','scenariosWon'];
+    const row = headers.map(k => csvCell(o[k])).join(',');
+    return { headerLine: headers.join(','), rowLine: row };
+  }
+  function renderPilotHub(){
+    const pm = pilotMetrics();
+    const coh = COHORTS[store.cohort] || COHORTS.other;
+    document.getElementById('pilot-meta-line').textContent =
+      `Mã: ${store.pilotId||'Chưa đặt'} · Nhóm: ${coh.vi} · Bắt đầu: ${pm.start} · Ngày thứ ${Math.min(14,pm.dayNum)}/14`;
+
+    const w1Pct = Math.min(100, Math.round((pm.w1/3)*100));
+    const w2Pct = Math.min(100, Math.round((pm.w2/3)*100));
+    const mPct = Math.min(100, Math.round((pm.missionsDone/1)*100));
+
+    document.getElementById('pilot-survival-cards').innerHTML = `
+      <div class="survival-card ${pm.w1>=3?'pass':''}">
+        <div class="between"><b>Chỉ số sống còn 1A · Tuần 1</b><span class="pill ${pm.w1>=3?'pill-emerald':'pill-amber'}">${pm.w1>=3?'✓ ĐẠT':'Cần '+(3-pm.w1)+' nữa'}</span></div>
+        <div style="font-size:24px;font-weight:800;margin:6px 0">${pm.w1} / 3 phiên</div>
+        <div class="meter-track"><div class="meter-fill" style="width:${w1Pct}%;background:${pm.w1>=3?'var(--emerald)':'var(--indigo)'}"></div></div>
+      </div>
+      <div class="survival-card ${pm.w2>=3?'pass':''}">
+        <div class="between"><b>Chỉ số sống còn 1B · Tuần 2</b><span class="pill ${pm.w2>=3?'pill-emerald':'pill-muted'}">${pm.w2>=3?'✓ ĐẠT':(pm.dayNum<8?'Mở từ N8':'Cần '+(3-pm.w2)+' nữa')}</span></div>
+        <div style="font-size:24px;font-weight:800;margin:6px 0">${pm.w2} / 3 phiên</div>
+        <div class="meter-track"><div class="meter-fill" style="width:${w2Pct}%;background:${pm.w2>=3?'var(--emerald)':'var(--indigo)'}"></div></div>
+      </div>
+      <div class="survival-card ${pm.missionsDone>=1?'pass':''}">
+        <div class="between"><b>Chỉ số sống còn 2 · Đời thật</b><span class="pill ${pm.missionsDone>=1?'pill-emerald':'pill-amber'}">${pm.missionsDone>=1?'✓ ĐẠT':'Chưa đạt'}</span></div>
+        <div style="font-size:24px;font-weight:800;margin:6px 0">${pm.missionsDone} / 1 nhiệm vụ</div>
+        <div class="meter-track"><div class="meter-fill" style="width:${mPct}%;background:${pm.missionsDone>=1?'var(--emerald)':'var(--teal)'}"></div></div>
+      </div>`;
+
+    document.getElementById('pilot-extra-kpis').innerHTML = `
+      <div class="kpi"><div class="kpi-icon" style="background:var(--teal-soft);color:var(--teal)">🛡️</div><div><div class="kpi-val">${pm.sr!==null?pm.sr+'%':'—'}</div><div class="kpi-lbl">Tự chủ TB</div></div></div>
+      <div class="kpi"><div class="kpi-icon" style="background:var(--emerald-soft);color:var(--emerald)">🎯</div><div><div class="kpi-val">${pm.trapAvoidPct!==null?pm.trapAvoidPct+'%':'—'}</div><div class="kpi-lbl">Tỷ lệ tránh bẫy</div></div></div>
+      <div class="kpi"><div class="kpi-icon" style="background:var(--indigo-soft);color:var(--indigo)">✨</div><div><div class="kpi-val">${pm.aiCount} / ${pm.demoCount}</div><div class="kpi-lbl">Phiên AI / Demo</div></div></div>
+      <div class="kpi"><div class="kpi-icon" style="background:var(--amber-soft);color:var(--amber)">📉</div><div><div class="kpi-val">${pm.anx?(pm.anx.drop>=0?'-'+pm.anx.drop.toFixed(1):'+'+Math.abs(pm.anx.drop).toFixed(1)):'—'}</div><div class="kpi-lbl">Hạ lo âu TB</div></div></div>`;
+
+    const csv = buildPilotCsvRow();
+    document.getElementById('pilot-export-preview').textContent = csv.headerLine + '\n' + csv.rowLine;
+
+    document.getElementById('hist-count-pill').textContent = `${store.sessions.length} phiên`;
+    const histEl = document.getElementById('pilot-history-list');
+    if(!store.sessions.length){
+      histEl.innerHTML = `<div class="empty-state"><h3>Chưa có phiên luyện tập nào</h3><p>Hoàn thành phiên đầu tiên ở tab <b>Tình huống</b> để dữ liệu xuất hiện tại đây.</p></div>`;
+      return;
+    }
+    const rows = [...store.sessions].reverse().map(s => {
+      const resPill = s.outcome==='win' ? '<span class="pill pill-emerald">Thắng</span>' : (s.outcome==='loss' ? '<span class="pill pill-rose">Leo thang</span>' : '<span class="pill pill-amber">Hòa</span>');
+      return `<tr>
+        <td>${esc(s.dateKey || dateKey(s.ts))}</td>
+        <td><b>${esc(s.titleVi)}</b><details class="hist-det"><summary>Tóm tắt</summary><span style="color:var(--muted)">${esc(s.summary||'')}</span></details></td>
+        <td>${resPill}</td>
+        <td>${s.trust}% / ${s.tension}%</td>
+        <td>${s.sr??100}%</td>
+        <td>${s.trapHit?'<span class="pill pill-rose">Dính</span>':'<span class="pill pill-emerald">Tránh</span>'}</td>
+        <td>${s.mode==='ai'?'AI':'Demo'}</td>
+      </tr>`;
+    }).join('');
+    histEl.innerHTML = `<div style="overflow-x:auto"><table class="hist-table"><thead><tr><th>Ngày</th><th>Tình huống</th><th>Kết quả</th><th>Trust/Tens</th><th>Tự chủ</th><th>Bẫy</th><th>Chế độ</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  }
+
+  function downloadBlob(content, filename, mime){
+    const blob = new Blob([content], { type:mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url), 1000);
+  }
+  document.getElementById('btn-copy-pilot').addEventListener('click', ()=>{
+    const { headerLine, rowLine } = buildPilotCsvRow();
+    const txt = headerLine + '\n' + rowLine;
+    if(navigator.clipboard?.writeText){
+      navigator.clipboard.writeText(txt).then(()=>toast('Đã sao chép dòng CSV ẩn danh!')).catch(()=>toast('Hãy bôi đen ô dưới để copy thủ công'));
+    } else toast('Hãy bôi đen ô dưới để copy thủ công');
+  });
+  document.getElementById('btn-dl-csv').addEventListener('click', ()=>{
+    const { headerLine, rowLine } = buildPilotCsvRow();
+    downloadBlob('\uFEFF' + headerLine + '\n' + rowLine, `commcoach-pilot-${store.pilotId||'user'}.csv`, 'text/csv;charset=utf-8;');
+    toast('Đã tải file CSV báo cáo Pilot');
+  });
+  document.getElementById('btn-dl-json').addEventListener('click', ()=>{
+    const backup = { backupVersion:'v4', exportedAt:new Date().toISOString(), state:store, pilotSummary:buildPilotExportObj() };
+    downloadBlob(JSON.stringify(backup, null, 2), `commcoach-backup-${store.pilotId||'user'}.json`, 'application/json');
+    toast('Đã tải file sao lưu JSON (không chứa API Key)');
+  });
+  document.getElementById('inp-import-json').addEventListener('change', e=>{
+    const file = e.target.files?.[0]; if(!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try{
+        const data = JSON.parse(String(reader.result));
+        if(!data || !data.state) throw new Error('Invalid format');
+        store = Object.assign(JSON.parse(JSON.stringify(defaultState)), data.state);
+        saveStore(); applyTheme(); applyI18n();
+        renderDashboard(); renderLadder(); renderMissions(); renderPilotHub();
+        toast('Đã khôi phục dữ liệu từ bản sao lưu JSON!');
+      }catch(err){ toast('File JSON không hợp lệ'); }
+      e.target.value = '';
+    };
+    reader.readAsText(file);
+  });
+
+  /* ================== BOOT ================== */
+  applyTheme();
+  applyI18n();
+  renderDashboard();
+  launchScenario(SCENARIOS[0].id, { noSwitch:true });
+  renderLadder();
+  renderMissions();
+  renderPlaybook();
+  renderPilotHub();
+  if(!store.onboarded){
+    openOnboarding(false);
+  }
+});
+</script>
+</body>
+</html>
